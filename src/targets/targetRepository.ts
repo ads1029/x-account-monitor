@@ -16,9 +16,11 @@ export type CreateTargetInput = {
 };
 
 export class TargetRepositoryError extends Error {
-  code: "DUPLICATE_HANDLE" | "INVALID_POLL_INTERVAL";
+  code: "DUPLICATE_HANDLE" | "INVALID_POLL_INTERVAL" | "TARGET_NOT_FOUND";
 
-  constructor(code: "DUPLICATE_HANDLE" | "INVALID_POLL_INTERVAL") {
+  constructor(
+    code: "DUPLICATE_HANDLE" | "INVALID_POLL_INTERVAL" | "TARGET_NOT_FOUND",
+  ) {
     super(code);
     this.code = code;
   }
@@ -75,6 +77,20 @@ export class TargetRepository {
       .slice()
       .sort((left, right) => left.id - right.id)
       .map((row) => this.toDTO(row));
+  }
+
+  updateTargetEnabled(targetId: number, enabled: boolean): TargetDTO {
+    const row = this.rows.find((target) => target.id === targetId);
+
+    if (!row) {
+      throw new TargetRepositoryError("TARGET_NOT_FOUND");
+    }
+
+    row.isEnabled = enabled;
+    row.updatedAt = new Date();
+    row.disabledAt = enabled ? null : row.updatedAt;
+
+    return this.toDTO(row);
   }
 
   private toDTO(row: PersistedTarget): TargetDTO {
