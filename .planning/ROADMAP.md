@@ -6,7 +6,7 @@
 
 ## Phases
 
-- [ ] **Phase 1: Target Onboarding and Control** - Users can register X targets and control whether each target is actively monitored.
+- [x] **Phase 1: Target Onboarding and Control** - Users can register X targets and control whether each target is actively monitored.
 - [ ] **Phase 2: Reliable Polling Visibility** - Users can run continuous 3-5 minute monitoring and see successful/failed check status.
 - [ ] **Phase 3: Multi-Modal Change Detection** - Users can detect meaningful text, image, and video changes from rendered X pages.
 - [ ] **Phase 4: Evidence Timeline and Traceability** - Users can review chronological change events with before/after context and evidence artifacts.
@@ -26,7 +26,7 @@
 
 Plans:
 - [x] 01-01-PLAN.md - Establish target onboarding data model and validated create/list API.
-- [ ] 01-02-PLAN.md - Add non-destructive enable/disable lifecycle with scheduler synchronization.
+- [x] 01-02-PLAN.md - Add non-destructive enable/disable lifecycle with scheduler synchronization.
 
 ### Phase 2: Reliable Polling Visibility
 **Goal**: Users can trust that monitoring runs continuously and can inspect failed checks instead of silent gaps.
@@ -73,7 +73,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Target Onboarding and Control | 1/2 | In Progress | 2026-02-24 |
+| 1. Target Onboarding and Control | 2/2 | Complete | 2026-02-24 |
 | 2. Reliable Polling Visibility | 0/0 | Not started | - |
 | 3. Multi-Modal Change Detection | 0/0 | Not started | - |
 | 4. Evidence Timeline and Traceability | 0/0 | Not started | - |

@@ -9,10 +9,10 @@
 ## Current Position
 
 - **Current Phase**: 1 - Target Onboarding and Control
-- **Current Plan**: 02 queued (01 completed)
-- **Overall Status**: Phase 1 in progress
-- **Progress**: 0/5 phases complete (0%)
-- **Progress Bar**: [-----] 0% (phase plans: 1/2 complete)
+- **Current Plan**: Phase 1 complete (01-01 and 01-02 finished)
+- **Overall Status**: Phase 1 complete, ready for Phase 2 execution
+- **Progress**: 1/5 phases complete (20%)
+- **Progress Bar**: [#----] 20% (phase plans: 2/2 complete)
 
 ## Performance Metrics
 
@@ -20,6 +20,7 @@
 - **Requirements mapped to phases**: 18/18
 - **Roadmap phases**: 5
 - **Coverage health**: Complete (no orphans, no duplicates)
+- **Latest execution**: Phase 01 Plan 02 in 2 min (3 tasks, 5 files)
 
 ## Accumulated Context
 
@@ -30,12 +31,14 @@
 - Evidence and timeline requirements are grouped to deliver end-to-end traceability in one milestone.
 - [Phase 01]: Use repository-level invariant enforcement plus route-level validation to keep onboarding correctness testable without external DB setup.
 - [Phase 01]: Normalize target handles to lowercase once at API ingress and enforce uniqueness on normalized keys to block case-only duplicates.
+- [Phase 01]: Keep target disable as state mutation only (never delete) so identity and polling config remain stable across re-enable.
+- [Phase 01]: Centralize scheduler reconciliation in service lifecycle transitions to prevent control-state drift.
 
 ### TODOs
 
-- Execute `01-02-PLAN.md` to add non-destructive enable/disable target lifecycle.
-- Keep scheduler synchronization coupled with target state transitions in Phase 1 Plan 02.
-- Validate compliance constraints during early implementation of polling/capture phases.
+- Begin Phase 2 planning/execution for polling reliability (`POLL-02`, `POLL-03`, `TARG-03`).
+- Preserve scheduler-control coupling when wiring worker execution and status telemetry.
+- Validate compliance constraints during polling and capture implementation.
 
 ### Blockers
 
@@ -43,6 +46,6 @@
 
 ## Session Continuity
 
-- **Last completed step**: Completed 01-01 plan (target create/list onboarding baseline).
-- **Next command**: `/gsd-execute-phase 01-target-onboarding-and-control`
-- **Handoff note**: Continue with 01-02 plan; preserve soft-disable semantics and scheduler sync boundaries.
+- **Last completed step**: Completed 01-02 plan (target enable/disable lifecycle and scheduler synchronization).
+- **Next command**: `/gsd-plan-phase 02-reliable-polling-visibility`
+- **Handoff note**: Phase 1 complete with non-destructive enable/disable and scheduler sync; Phase 2 should build continuous polling visibility on top of these controls.
