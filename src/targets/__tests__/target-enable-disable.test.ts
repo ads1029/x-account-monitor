@@ -37,4 +37,37 @@ describe("target enable/disable lifecycle", () => {
 
     expect(repository.listTargets()).toHaveLength(1);
   });
+
+  it("scheduler sync on enable disable", async () => {
+    const repository = new TargetRepository();
+    const schedulerCalls: string[] = [];
+
+    const service = new TargetService({
+      targetRepository: repository,
+      schedulerClient: {
+        upsertJobScheduler: async (schedulerId, repeat) => {
+          schedulerCalls.push(`upsert:${schedulerId}:${repeat.every}`);
+          return undefined;
+        },
+        removeJobScheduler: async (schedulerId) => {
+          schedulerCalls.push(`remove:${schedulerId}`);
+          return undefined;
+        },
+      },
+    });
+
+    const created = repository.createTarget({
+      handle: "ScheduleTarget",
+      handleNormalized: "scheduletarget",
+      pollIntervalMinutes: 3,
+    });
+
+    await service.setTargetEnabled(created.id, false);
+    await service.setTargetEnabled(created.id, true);
+
+    expect(schedulerCalls).toEqual([
+      `remove:target:${created.id}`,
+      `upsert:target:${created.id}:180000`,
+    ]);
+  });
 });
