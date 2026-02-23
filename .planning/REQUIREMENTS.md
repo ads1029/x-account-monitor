@@ -1,0 +1,105 @@
+# Requirements: X Account Update Monitor
+
+**Defined:** 2026-02-24
+**Core Value:** 在 3-5 分钟粒度内，可靠发现目标账号页面变化并保存可追溯证据。
+
+## v1 Requirements
+
+Requirements for initial release. Each maps to roadmap phases.
+
+### Target Management
+
+- [ ] **TARG-01**: User can add an X account handle as a monitoring target
+- [ ] **TARG-02**: User can enable or disable a monitoring target without deleting history
+- [ ] **TARG-03**: User can view current monitoring status (last check time, last change time, last error)
+
+### Polling and Reliability
+
+- [ ] **POLL-01**: User can set polling interval per target within a 3-5 minute range
+- [ ] **POLL-02**: User can run monitoring continuously with automatic retries for transient failures
+- [ ] **POLL-03**: User can see explicit failed-check records when a poll cannot complete successfully
+
+### Capture and Detection
+
+- [ ] **CAPT-01**: User can monitor dynamic X page content that requires browser rendering
+- [ ] **CAPT-02**: User can detect text updates on the target account page
+- [ ] **CAPT-03**: User can detect image-related updates on the target account page
+- [ ] **CAPT-04**: User can detect video-related updates on the target account page
+- [ ] **CAPT-05**: User can avoid creating a new event when no meaningful content change is detected
+
+### Evidence and Timeline
+
+- [ ] **EVID-01**: User can automatically save a screenshot when a change is detected
+- [ ] **EVID-02**: User can choose full-page snapshot/archive mode as evidence format for detected changes
+- [ ] **EVID-03**: User can view before/after diff information for each detected change event
+- [ ] **EVID-04**: User can browse a chronological timeline of all detected change events
+- [ ] **EVID-05**: User can open each event with timestamp and source metadata for traceability
+
+### Alerts
+
+- [ ] **ALRT-01**: User can receive an alert (email or webhook) when a change event is recorded
+- [ ] **ALRT-02**: User can receive no alert when polling result indicates no change
+
+## v2 Requirements
+
+Deferred to future release. Tracked but not in current roadmap.
+
+### Detection Quality
+
+- **DQTY-01**: User can classify change severity to suppress low-value visual noise alerts
+- **DQTY-02**: User can track edit chains for updated posts as a continuous history
+
+### Integrations and Scale
+
+- **INTG-01**: User can receive alerts through additional channels (Slack/Telegram)
+- **INTG-02**: User can monitor large target sets with dashboard-level freshness and backlog metrics
+
+### Compliance-grade Archival
+
+- **COMP-01**: User can export signed evidence bundles for stronger legal/compliance workflows
+- **COMP-02**: User can use optional WARC-style archival output for long-term retention workflows
+
+## Out of Scope
+
+Explicitly excluded. Documented to prevent scope creep.
+
+| Feature | Reason |
+|---------|--------|
+| Multi-platform monitoring (Instagram, Weibo, etc.) | v1 focuses on X-only reliability and validation |
+| Automated social actions (like, reply, repost) | Product purpose is read-only monitoring and evidence capture |
+| 1-minute default polling for all targets | Increases block risk and cost; conflicts with 3-5 minute reliability target |
+| Full media download/transcoding for every check | Excessive storage/processing cost and compliance complexity for v1 |
+
+## Traceability
+
+Which phases cover which requirements. Updated during roadmap creation.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| TARG-01 | TBD | Pending |
+| TARG-02 | TBD | Pending |
+| TARG-03 | TBD | Pending |
+| POLL-01 | TBD | Pending |
+| POLL-02 | TBD | Pending |
+| POLL-03 | TBD | Pending |
+| CAPT-01 | TBD | Pending |
+| CAPT-02 | TBD | Pending |
+| CAPT-03 | TBD | Pending |
+| CAPT-04 | TBD | Pending |
+| CAPT-05 | TBD | Pending |
+| EVID-01 | TBD | Pending |
+| EVID-02 | TBD | Pending |
+| EVID-03 | TBD | Pending |
+| EVID-04 | TBD | Pending |
+| EVID-05 | TBD | Pending |
+| ALRT-01 | TBD | Pending |
+| ALRT-02 | TBD | Pending |
+
+**Coverage:**
+- v1 requirements: 18 total
+- Mapped to phases: 0
+- Unmapped: 18 ⚠️
+
+---
+*Requirements defined: 2026-02-24*
+*Last updated: 2026-02-24 after initial definition*
