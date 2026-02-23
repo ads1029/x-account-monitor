@@ -11,13 +11,13 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [x] **TARG-01**: User can add an X account handle as a monitoring target
 - [x] **TARG-02**: User can enable or disable a monitoring target without deleting history
-- [ ] **TARG-03**: User can view current monitoring status (last check time, last change time, last error)
+- [x] **TARG-03**: User can view current monitoring status (last check time, last change time, last error)
 
 ### Polling and Reliability
 
 - [x] **POLL-01**: User can set polling interval per target within a 3-5 minute range
 - [ ] **POLL-02**: User can run monitoring continuously with automatic retries for transient failures
-- [ ] **POLL-03**: User can see explicit failed-check records when a poll cannot complete successfully
+- [x] **POLL-03**: User can see explicit failed-check records when a poll cannot complete successfully
 
 ### Capture and Detection
 
@@ -78,10 +78,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 |-------------|-------|--------|
 | TARG-01 | Phase 1 | Complete |
 | TARG-02 | Phase 1 | Complete |
-| TARG-03 | Phase 2 | Pending |
+| TARG-03 | Phase 2 | Complete |
 | POLL-01 | Phase 1 | Complete |
 | POLL-02 | Phase 2 | Pending |
-| POLL-03 | Phase 2 | Pending |
+| POLL-03 | Phase 2 | Complete |
 | CAPT-01 | Phase 3 | Pending |
 | CAPT-02 | Phase 3 | Pending |
 | CAPT-03 | Phase 3 | Pending |

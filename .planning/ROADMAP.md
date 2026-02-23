@@ -36,7 +36,12 @@ Plans:
   1. User can keep monitoring running continuously for enabled targets with automatic retry behavior on transient failures.
   2. User can view monitoring status per target including last check time, last change time, and last error.
   3. User can open explicit failed-check records whenever a poll attempt does not complete successfully.
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [x] 02-01-PLAN.md - Build poll-run ledger and status projection primitives for failed-check visibility.
+- [ ] 02-02-PLAN.md - Implement BullMQ retrying poll worker and close default scheduler no-op wiring.
+- [ ] 02-03-PLAN.md - Expose per-target status and failed-check APIs with integration coverage.
 
 ### Phase 3: Multi-Modal Change Detection
 **Goal**: Users can detect meaningful account-page changes from rendered X content instead of static-source noise.
@@ -74,7 +79,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Target Onboarding and Control | 2/2 | Complete | 2026-02-24 |
-| 2. Reliable Polling Visibility | 0/0 | Not started | - |
+| 2. Reliable Polling Visibility | 1/3 | In Progress | - |
 | 3. Multi-Modal Change Detection | 0/0 | Not started | - |
 | 4. Evidence Timeline and Traceability | 0/0 | Not started | - |
 | 5. Change Alerts | 0/0 | Not started | - |
