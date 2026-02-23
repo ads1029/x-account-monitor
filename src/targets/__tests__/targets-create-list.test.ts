@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+import Fastify from "fastify";
 import { describe, expect, it } from "vitest";
 
+import { registerTargetRoutes } from "../../api/routes/targets.js";
 import { TargetRepository, TargetRepositoryError } from "../targetRepository.js";
 
 describe("schema invariants", () => {
@@ -56,5 +58,41 @@ describe("schema invariants", () => {
         pollIntervalMinutes: 5,
       }),
     ).toThrowError(TargetRepositoryError);
+  });
+});
+
+describe("create and list targets", () => {
+  it("creates a target and returns it in list response", async () => {
+    const repository = new TargetRepository();
+    const app = Fastify();
+
+    await registerTargetRoutes(app, { targetRepository: repository });
+
+    const createResponse = await app.inject({
+      method: "POST",
+      url: "/targets",
+      payload: {
+        handle: "Monitor_One",
+        pollIntervalMinutes: 4,
+      },
+    });
+
+    expect(createResponse.statusCode).toBe(201);
+
+    const listResponse = await app.inject({
+      method: "GET",
+      url: "/targets",
+    });
+
+    expect(listResponse.statusCode).toBe(200);
+
+    const listBody = listResponse.json();
+    expect(listBody.targets).toHaveLength(1);
+    expect(listBody.targets[0]).toMatchObject({
+      handle: "Monitor_One",
+      handleNormalized: "monitor_one",
+      pollIntervalMinutes: 4,
+      isEnabled: true,
+    });
   });
 });
