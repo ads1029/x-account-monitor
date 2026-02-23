@@ -42,6 +42,8 @@ import {
   getPollingQueueDefaultJobOptions,
   getPollingSchedulerClient,
 } from "../queue.js";
+import { PollRunRepository } from "../pollRunRepository.js";
+import { createPollWorker } from "../pollWorker.js";
 
 describe("poll worker retry behavior", () => {
   beforeEach(() => {
@@ -96,6 +98,79 @@ describe("poll worker retry behavior", () => {
 
     expect(queueUpsert).toHaveBeenCalledWith("target:7", { every: 180_000 });
     expect(queueRemove).toHaveBeenCalledWith("target:7");
+  });
+
+  it("retries transient failures and records terminal failures", async () => {
+    const pollRunRepository = new PollRunRepository();
+    const pollTarget = vi.fn();
+
+    createPollWorker({
+      connection: { host: "redis" },
+      pollRunRepository,
+      pollTarget,
+      now: () => new Date("2026-02-24T00:00:00.000Z"),
+    });
+
+    expect(workerCtor).toHaveBeenCalledWith(
+      "target-polling",
+      expect.objectContaining({ connection: { host: "redis" } }),
+    );
+    expect(workerProcessor).not.toBeNull();
+
+    pollTarget.mockRejectedValueOnce({
+      code: "NETWORK_TIMEOUT",
+      message: "request timed out",
+    });
+
+    await expect(
+      workerProcessor?.({
+        data: { targetId: 1 },
+        attemptsMade: 0,
+        opts: { attempts: 3 },
+      }),
+    ).rejects.toMatchObject({ code: "NETWORK_TIMEOUT" });
+
+    expect(pollRunRepository.listFailedRunsForTarget(1)).toHaveLength(0);
+
+    pollTarget.mockRejectedValueOnce({
+      code: "NETWORK_TIMEOUT",
+      message: "request timed out",
+    });
+
+    await workerProcessor?.({
+      data: { targetId: 1 },
+      attemptsMade: 2,
+      opts: { attempts: 3 },
+    });
+
+    const exhaustedFailure = pollRunRepository.getLatestRunForTarget(1);
+    expect(exhaustedFailure).toMatchObject({
+      targetId: 1,
+      outcome: "failed",
+      attemptsMade: 3,
+    });
+
+    pollTarget.mockRejectedValueOnce({
+      code: "TERMINAL_PARSE_ERROR",
+      message: "markup mismatch",
+    });
+
+    await workerProcessor?.({
+      data: { targetId: 2 },
+      attemptsMade: 0,
+      opts: { attempts: 3 },
+    });
+
+    const terminalFailure = pollRunRepository.getLatestRunForTarget(2);
+    expect(terminalFailure).toMatchObject({
+      targetId: 2,
+      outcome: "failed",
+      attemptsMade: 1,
+      error: {
+        code: "TERMINAL_PARSE_ERROR",
+        message: "markup mismatch",
+      },
+    });
   });
 
 });
