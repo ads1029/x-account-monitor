@@ -9,10 +9,10 @@
 ## Current Position
 
 - **Current Phase**: 2 - Reliable Polling Visibility
-- **Current Plan**: 02-02 next (02-01 complete)
-- **Overall Status**: Phase 2 in progress after poll-run ledger/status foundation
+- **Current Plan**: 02-02 next (02-01 and 02-03 complete)
+- **Overall Status**: Phase 2 in progress with visibility APIs complete; retry worker wiring remains
 - **Progress**: 1/5 phases complete (20%)
-- **Progress Bar**: [#----] 20% (phase plans: 3/5 complete across Phases 1-2)
+- **Progress Bar**: [#----] 20% (phase plans: 4/5 complete across Phases 1-2)
 
 ## Performance Metrics
 
@@ -20,7 +20,7 @@
 - **Requirements mapped to phases**: 18/18
 - **Roadmap phases**: 5
 - **Coverage health**: Complete (no orphans, no duplicates)
-- **Latest execution**: Phase 02 Plan 01 in 2 min (3 tasks, 4 files)
+- **Latest execution**: Phase 02 Plan 03 in 2 min (3 tasks, 3 files)
 
 ## Accumulated Context
 
@@ -35,11 +35,12 @@
 - [Phase 01]: Centralize scheduler reconciliation in service lifecycle transitions to prevent control-state drift.
 - [Phase 02]: Status fields derive from recorded poll runs, not mutable status flags.
 - [Phase 02]: Each failed poll remains queryable with structured code/message/timestamp metadata.
+- [Phase 02]: Status route delegates to PollStatusService to keep projection logic centralized.
+- [Phase 02]: Failed-check route validates target existence first and returns 404 for unknown target IDs.
 
 ### TODOs
 
 - Implement Phase 2 worker retry orchestration (`POLL-02`) in `02-02-PLAN.md`.
-- Expose status/failed-check APIs in `02-03-PLAN.md` using new polling primitives.
 - Preserve scheduler-control coupling while replacing Phase 1 default no-op scheduler path.
 
 ### Blockers
@@ -48,6 +49,6 @@
 
 ## Session Continuity
 
-- **Last completed step**: Completed 02-01 plan (poll-run ledger and status projection primitives).
+- **Last completed step**: Completed 02-03 plan (status and failed-check visibility APIs).
 - **Next command**: `/gsd-execute-phase 02-reliable-polling-visibility`
-- **Handoff note**: POLL-03/TARG-03 primitives are in place; continue with 02-02 queue retry execution and scheduler runtime wiring.
+- **Handoff note**: 02-03 API visibility is complete; finish 02-02 BullMQ retry worker wiring to close Phase 2.
