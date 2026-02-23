@@ -1,0 +1,82 @@
+# Roadmap: X Account Update Monitor
+
+**Created:** 2026-02-24
+**Depth:** standard
+**Total v1 requirements:** 18
+
+## Phases
+
+- [ ] **Phase 1: Target Onboarding and Control** - Users can register X targets and control whether each target is actively monitored.
+- [ ] **Phase 2: Reliable Polling Visibility** - Users can run continuous 3-5 minute monitoring and see successful/failed check status.
+- [ ] **Phase 3: Multi-Modal Change Detection** - Users can detect meaningful text, image, and video changes from rendered X pages.
+- [ ] **Phase 4: Evidence Timeline and Traceability** - Users can review chronological change events with before/after context and evidence artifacts.
+- [ ] **Phase 5: Change Alerts** - Users can receive notifications only when real change events are recorded.
+
+## Phase Details
+
+### Phase 1: Target Onboarding and Control
+**Goal**: Users can set up monitor targets and control active monitoring scope without losing target definitions.
+**Depends on**: Nothing (first phase)
+**Requirements**: TARG-01, TARG-02, POLL-01
+**Success Criteria** (what must be TRUE):
+  1. User can add an X account handle and see it appear as a monitored target.
+  2. User can set a per-target polling interval constrained to the 3-5 minute range.
+  3. User can disable or re-enable a target while preserving its identity and monitor configuration.
+**Plans**: TBD
+
+### Phase 2: Reliable Polling Visibility
+**Goal**: Users can trust that monitoring runs continuously and can inspect failed checks instead of silent gaps.
+**Depends on**: Phase 1
+**Requirements**: POLL-02, POLL-03, TARG-03
+**Success Criteria** (what must be TRUE):
+  1. User can keep monitoring running continuously for enabled targets with automatic retry behavior on transient failures.
+  2. User can view monitoring status per target including last check time, last change time, and last error.
+  3. User can open explicit failed-check records whenever a poll attempt does not complete successfully.
+**Plans**: TBD
+
+### Phase 3: Multi-Modal Change Detection
+**Goal**: Users can detect meaningful account-page changes from rendered X content instead of static-source noise.
+**Depends on**: Phase 2
+**Requirements**: CAPT-01, CAPT-02, CAPT-03, CAPT-04, CAPT-05
+**Success Criteria** (what must be TRUE):
+  1. User can monitor targets whose relevant content requires browser rendering before extraction.
+  2. User can detect text updates on the target account page.
+  3. User can detect image-related updates and video-related updates on the target account page.
+  4. User sees no new change event when no meaningful content change is detected.
+**Plans**: TBD
+
+### Phase 4: Evidence Timeline and Traceability
+**Goal**: Users can inspect each detected change as a verifiable event with timeline context and evidence options.
+**Depends on**: Phase 3
+**Requirements**: EVID-01, EVID-02, EVID-03, EVID-04, EVID-05
+**Success Criteria** (what must be TRUE):
+  1. User gets a screenshot artifact automatically whenever a change event is recorded.
+  2. User can choose full-page snapshot/archive mode as the evidence format for change events.
+  3. User can view before/after diff information for each detected change event.
+  4. User can browse a chronological timeline and open any event with timestamp and source metadata.
+**Plans**: TBD
+
+### Phase 5: Change Alerts
+**Goal**: Users are notified quickly for real changes without receiving noise for unchanged polls.
+**Depends on**: Phase 4
+**Requirements**: ALRT-01, ALRT-02
+**Success Criteria** (what must be TRUE):
+  1. User receives an email or webhook alert when a new change event is recorded.
+  2. User receives no alert for poll outcomes that conclude with no detected change.
+**Plans**: TBD
+
+## Progress Table
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Target Onboarding and Control | 0/0 | Not started | - |
+| 2. Reliable Polling Visibility | 0/0 | Not started | - |
+| 3. Multi-Modal Change Detection | 0/0 | Not started | - |
+| 4. Evidence Timeline and Traceability | 0/0 | Not started | - |
+| 5. Change Alerts | 0/0 | Not started | - |
+
+## Coverage Check
+
+- Mapped requirements: 18/18
+- Orphaned requirements: 0
+- Duplicate mappings: 0
