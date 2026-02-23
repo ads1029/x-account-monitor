@@ -94,5 +94,77 @@ describe("create and list targets", () => {
       pollIntervalMinutes: 4,
       isEnabled: true,
     });
+
+    await app.close();
+  });
+
+  it("rejects poll intervals outside 3-5 at API boundary", async () => {
+    const repository = new TargetRepository();
+    const app = Fastify();
+
+    await registerTargetRoutes(app, { targetRepository: repository });
+
+    const createResponse = await app.inject({
+      method: "POST",
+      url: "/targets",
+      payload: {
+        handle: "MonitorTwo",
+        pollIntervalMinutes: 2,
+      },
+    });
+
+    expect(createResponse.statusCode).toBe(400);
+
+    const listResponse = await app.inject({
+      method: "GET",
+      url: "/targets",
+    });
+
+    expect(listResponse.statusCode).toBe(200);
+    expect(listResponse.json().targets).toHaveLength(0);
+
+    await app.close();
+  });
+
+  it("rejects duplicate handles using lowercase normalization", async () => {
+    const repository = new TargetRepository();
+    const app = Fastify();
+
+    await registerTargetRoutes(app, { targetRepository: repository });
+
+    const firstCreate = await app.inject({
+      method: "POST",
+      url: "/targets",
+      payload: {
+        handle: "CaseTarget",
+        pollIntervalMinutes: 3,
+      },
+    });
+
+    expect(firstCreate.statusCode).toBe(201);
+
+    const secondCreate = await app.inject({
+      method: "POST",
+      url: "/targets",
+      payload: {
+        handle: "casetarget",
+        pollIntervalMinutes: 5,
+      },
+    });
+
+    expect(secondCreate.statusCode).toBe(409);
+    expect(secondCreate.json()).toMatchObject({
+      code: "TARGET_EXISTS",
+    });
+
+    const listResponse = await app.inject({
+      method: "GET",
+      url: "/targets",
+    });
+
+    expect(listResponse.statusCode).toBe(200);
+    expect(listResponse.json().targets).toHaveLength(1);
+
+    await app.close();
   });
 });
