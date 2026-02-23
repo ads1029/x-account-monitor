@@ -22,7 +22,11 @@
   1. User can add an X account handle and see it appear as a monitored target.
   2. User can set a per-target polling interval constrained to the 3-5 minute range.
   3. User can disable or re-enable a target while preserving its identity and monitor configuration.
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [x] 01-01-PLAN.md - Establish target onboarding data model and validated create/list API.
+- [ ] 01-02-PLAN.md - Add non-destructive enable/disable lifecycle with scheduler synchronization.
 
 ### Phase 2: Reliable Polling Visibility
 **Goal**: Users can trust that monitoring runs continuously and can inspect failed checks instead of silent gaps.
@@ -69,7 +73,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Target Onboarding and Control | 0/0 | Not started | - |
+| 1. Target Onboarding and Control | 1/2 | In Progress | 2026-02-24 |
 | 2. Reliable Polling Visibility | 0/0 | Not started | - |
 | 3. Multi-Modal Change Detection | 0/0 | Not started | - |
 | 4. Evidence Timeline and Traceability | 0/0 | Not started | - |
