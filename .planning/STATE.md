@@ -9,10 +9,10 @@
 ## Current Position
 
 - **Current Phase**: 2 - Reliable Polling Visibility
-- **Current Plan**: 02-02 next (02-01 and 02-03 complete)
-- **Overall Status**: Phase 2 in progress with visibility APIs complete; retry worker wiring remains
-- **Progress**: 1/5 phases complete (20%)
-- **Progress Bar**: [#----] 20% (phase plans: 4/5 complete across Phases 1-2)
+- **Current Plan**: Phase 2 complete (next: Phase 3 planning/execution)
+- **Overall Status**: Phase 2 complete with retry-capable polling execution and scheduler lifecycle wiring
+- **Progress**: 2/5 phases complete (40%)
+- **Progress Bar**: [##---] 40% (phase plans: 5/5 complete across Phases 1-2)
 
 ## Performance Metrics
 
@@ -20,7 +20,7 @@
 - **Requirements mapped to phases**: 18/18
 - **Roadmap phases**: 5
 - **Coverage health**: Complete (no orphans, no duplicates)
-- **Latest execution**: Phase 02 Plan 03 in 2 min (3 tasks, 3 files)
+- **Latest execution**: Phase 02 Plan 02 in 4 min (3 tasks, 8 files)
 
 ## Accumulated Context
 
@@ -37,11 +37,13 @@
 - [Phase 02]: Each failed poll remains queryable with structured code/message/timestamp metadata.
 - [Phase 02]: Status route delegates to PollStatusService to keep projection logic centralized.
 - [Phase 02]: Failed-check route validates target existence first and returns 404 for unknown target IDs.
+- [Phase 02-reliable-polling-visibility]: Queue retry/backoff and retention policy is defined in one bootstrap module and reused by scheduler clients.
+- [Phase 02-reliable-polling-visibility]: Poll worker only records terminal/exhausted failures, while transient intermediate failures are re-thrown for BullMQ retries.
 
 ### TODOs
 
-- Implement Phase 2 worker retry orchestration (`POLL-02`) in `02-02-PLAN.md`.
-- Preserve scheduler-control coupling while replacing Phase 1 default no-op scheduler path.
+- Plan and start Phase 3 (multi-modal change detection) implementation details and task sequencing.
+- Validate Phase 2 integrated runtime behavior against end-to-end monitoring flow once worker loop is connected to live queue runtime.
 
 ### Blockers
 
@@ -49,6 +51,6 @@
 
 ## Session Continuity
 
-- **Last completed step**: Completed 02-03 plan (status and failed-check visibility APIs).
-- **Next command**: `/gsd-execute-phase 02-reliable-polling-visibility`
-- **Handoff note**: 02-03 API visibility is complete; finish 02-02 BullMQ retry worker wiring to close Phase 2.
+- **Last completed step**: Completed 02-02 plan (BullMQ retry worker + scheduler wiring), closing Phase 2.
+- **Next command**: `/gsd-plan-phase 03-multi-modal-change-detection`
+- **Handoff note**: Phase 2 is complete (02-01, 02-02, 02-03); move to Phase 3 capture/extraction/detection planning.

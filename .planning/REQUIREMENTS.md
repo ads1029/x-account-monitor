@@ -16,7 +16,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Polling and Reliability
 
 - [x] **POLL-01**: User can set polling interval per target within a 3-5 minute range
-- [ ] **POLL-02**: User can run monitoring continuously with automatic retries for transient failures
+- [x] **POLL-02**: User can run monitoring continuously with automatic retries for transient failures
 - [x] **POLL-03**: User can see explicit failed-check records when a poll cannot complete successfully
 
 ### Capture and Detection
@@ -80,7 +80,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TARG-02 | Phase 1 | Complete |
 | TARG-03 | Phase 2 | Complete |
 | POLL-01 | Phase 1 | Complete |
-| POLL-02 | Phase 2 | Pending |
+| POLL-02 | Phase 2 | Complete |
 | POLL-03 | Phase 2 | Complete |
 | CAPT-01 | Phase 3 | Pending |
 | CAPT-02 | Phase 3 | Pending |

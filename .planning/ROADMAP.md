@@ -40,7 +40,7 @@ Plans:
 
 Plans:
 - [x] 02-01-PLAN.md - Build poll-run ledger and status projection primitives for failed-check visibility.
-- [ ] 02-02-PLAN.md - Implement BullMQ retrying poll worker and close default scheduler no-op wiring.
+- [x] 02-02-PLAN.md - Implement BullMQ retrying poll worker and close default scheduler no-op wiring.
 - [x] 02-03-PLAN.md - Expose per-target status and failed-check APIs with integration coverage.
 
 ### Phase 3: Multi-Modal Change Detection
@@ -79,7 +79,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Target Onboarding and Control | 2/2 | Complete | 2026-02-24 |
-| 2. Reliable Polling Visibility | 2/3 | In Progress | - |
+| 2. Reliable Polling Visibility | 3/3 | Complete | 2026-02-24 |
 | 3. Multi-Modal Change Detection | 0/0 | Not started | - |
 | 4. Evidence Timeline and Traceability | 0/0 | Not started | - |
 | 5. Change Alerts | 0/0 | Not started | - |
