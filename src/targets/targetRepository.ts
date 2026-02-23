@@ -79,6 +79,22 @@ export class TargetRepository {
       .map((row) => this.toDTO(row));
   }
 
+  getTargetById(targetId: number): TargetDTO | null {
+    const row = this.rows.find((target) => target.id === targetId);
+    if (!row) {
+      return null;
+    }
+
+    return this.toDTO(row);
+  }
+
+  listEnabledTargets(): TargetDTO[] {
+    return this.rows
+      .filter((row) => row.isEnabled)
+      .sort((left, right) => left.id - right.id)
+      .map((row) => this.toDTO(row));
+  }
+
   updateTargetEnabled(targetId: number, enabled: boolean): TargetDTO {
     const row = this.rows.find((target) => target.id === targetId);
 
