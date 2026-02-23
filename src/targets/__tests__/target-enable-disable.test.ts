@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import Fastify from "fastify";
 
+import { registerTargetRoutes } from "../../api/routes/targets.js";
 import { TargetRepository } from "../targetRepository.js";
 import { TargetService } from "../targetService.js";
 
@@ -69,5 +71,98 @@ describe("target enable/disable lifecycle", () => {
       `remove:target:${created.id}`,
       `upsert:target:${created.id}:180000`,
     ]);
+  });
+
+  it("returns not-found for unknown target id", async () => {
+    const repository = new TargetRepository();
+    const service = new TargetService({ targetRepository: repository });
+
+    await expect(service.setTargetEnabled(999, false)).rejects.toMatchObject({
+      code: "TARGET_NOT_FOUND",
+    });
+  });
+});
+
+describe("PATCH /targets/:id/enabled", () => {
+  it("disables and re-enables target while keeping same id", async () => {
+    const repository = new TargetRepository();
+    const app = Fastify();
+
+    await registerTargetRoutes(app, { targetRepository: repository });
+
+    const createResponse = await app.inject({
+      method: "POST",
+      url: "/targets",
+      payload: {
+        handle: "ApiLifecycle",
+        pollIntervalMinutes: 4,
+      },
+    });
+
+    expect(createResponse.statusCode).toBe(201);
+    const createdTarget = createResponse.json().target;
+
+    const disableResponse = await app.inject({
+      method: "PATCH",
+      url: `/targets/${createdTarget.id}/enabled`,
+      payload: { enabled: false },
+    });
+
+    expect(disableResponse.statusCode).toBe(200);
+    const disabledTarget = disableResponse.json().target;
+    expect(disabledTarget).toMatchObject({
+      id: createdTarget.id,
+      isEnabled: false,
+    });
+    expect(disabledTarget.disabledAt).not.toBeNull();
+
+    const enableResponse = await app.inject({
+      method: "PATCH",
+      url: `/targets/${createdTarget.id}/enabled`,
+      payload: { enabled: true },
+    });
+
+    expect(enableResponse.statusCode).toBe(200);
+    const enabledTarget = enableResponse.json().target;
+    expect(enabledTarget).toMatchObject({
+      id: createdTarget.id,
+      isEnabled: true,
+      disabledAt: null,
+    });
+
+    const listResponse = await app.inject({
+      method: "GET",
+      url: "/targets",
+    });
+
+    expect(listResponse.statusCode).toBe(200);
+    expect(listResponse.json().targets).toHaveLength(1);
+    expect(listResponse.json().targets[0]).toMatchObject({
+      id: createdTarget.id,
+      pollIntervalMinutes: 4,
+      handle: "ApiLifecycle",
+    });
+
+    await app.close();
+  });
+
+  it("returns 404 when target does not exist", async () => {
+    const repository = new TargetRepository();
+    const app = Fastify();
+
+    await registerTargetRoutes(app, { targetRepository: repository });
+
+    const response = await app.inject({
+      method: "PATCH",
+      url: "/targets/999/enabled",
+      payload: { enabled: false },
+    });
+
+    expect(response.statusCode).toBe(404);
+    expect(response.json()).toMatchObject({
+      code: "TARGET_NOT_FOUND",
+    });
+
+    await app.close();
   });
 });
