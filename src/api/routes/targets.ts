@@ -1,6 +1,11 @@
 import type { FastifyInstance } from "fastify";
 
-import { createTargetSchema, listTargetsSchema } from "../schemas/targets.js";
+import {
+  createTargetSchema,
+  getTargetStatusSchema,
+  listTargetFailedChecksSchema,
+  listTargetsSchema,
+} from "../schemas/targets.js";
 import { normalizeHandle, validateHandle } from "../../targets/handle.js";
 import {
   TargetRepository,
@@ -10,10 +15,17 @@ import {
   TargetNotFoundError,
   TargetService,
 } from "../../targets/targetService.js";
+import {
+  PollStatusService,
+  PollStatusTargetNotFoundError,
+} from "../../polling/pollStatusService.js";
+import { PollRunRepository } from "../../polling/pollRunRepository.js";
 
 type RegisterTargetRoutesOptions = {
   targetRepository: TargetRepository;
   targetService?: TargetService;
+  pollRunRepository?: PollRunRepository;
+  pollStatusService?: PollStatusService;
 };
 
 type CreateTargetBody = {
@@ -33,6 +45,14 @@ export async function registerTargetRoutes(
   fastify: FastifyInstance,
   options: RegisterTargetRoutesOptions,
 ): Promise<void> {
+  const pollRunRepository = options.pollRunRepository ?? new PollRunRepository();
+  const pollStatusService =
+    options.pollStatusService ??
+    new PollStatusService({
+      targetRepository: options.targetRepository,
+      pollRunRepository,
+    });
+
   const targetService =
     options.targetService ??
     new TargetService({ targetRepository: options.targetRepository });
@@ -100,9 +120,9 @@ export async function registerTargetRoutes(
     Params: SetTargetEnabledParams;
     Body: SetTargetEnabledBody;
   }>("/targets/:id/enabled", async (request, reply) => {
-    const targetId = Number.parseInt(request.params.id, 10);
+    const targetId = parseTargetId(request.params.id);
 
-    if (!Number.isInteger(targetId) || targetId <= 0) {
+    if (!targetId) {
       return reply.status(400).send({
         code: "INVALID_TARGET_ID",
         message: "Target id must be a positive integer",
@@ -134,4 +154,79 @@ export async function registerTargetRoutes(
       throw error;
     }
   });
+
+  fastify.get<{ Params: SetTargetEnabledParams }>(
+    "/targets/:id/status",
+    { schema: getTargetStatusSchema },
+    async (request, reply) => {
+      const targetId = parseTargetId(request.params.id);
+      if (!targetId) {
+        return reply.status(400).send({
+          code: "INVALID_TARGET_ID",
+          message: "Target id must be a positive integer",
+        });
+      }
+
+      try {
+        return reply.status(200).send(pollStatusService.getTargetStatus(targetId));
+      } catch (error) {
+        if (error instanceof PollStatusTargetNotFoundError) {
+          return reply.status(404).send({
+            code: "TARGET_NOT_FOUND",
+            message: error.message,
+          });
+        }
+
+        throw error;
+      }
+    },
+  );
+
+  fastify.get<{ Params: SetTargetEnabledParams }>(
+    "/targets/:id/failed-checks",
+    { schema: listTargetFailedChecksSchema },
+    async (request, reply) => {
+      const targetId = parseTargetId(request.params.id);
+      if (!targetId) {
+        return reply.status(400).send({
+          code: "INVALID_TARGET_ID",
+          message: "Target id must be a positive integer",
+        });
+      }
+
+      const target = options.targetRepository.getTargetById(targetId);
+      if (!target) {
+        return reply.status(404).send({
+          code: "TARGET_NOT_FOUND",
+          message: `Target ${targetId} was not found`,
+        });
+      }
+
+      const failedChecks = pollRunRepository
+        .listFailedRunsForTarget(targetId)
+        .map((run) => ({
+          runId: run.id,
+          attemptsMade: run.attemptsMade,
+          error: run.error ?? {
+            code: "UNKNOWN_ERROR",
+            message: "Unknown poll failure",
+            at: run.finishedAt,
+          },
+          startedAt: run.startedAt,
+          finishedAt: run.finishedAt,
+        }));
+
+      return reply.status(200).send({ failedChecks });
+    },
+  );
+}
+
+function parseTargetId(rawTargetId: string): number | null {
+  const targetId = Number.parseInt(rawTargetId, 10);
+
+  if (!Number.isInteger(targetId) || targetId <= 0) {
+    return null;
+  }
+
+  return targetId;
 }
