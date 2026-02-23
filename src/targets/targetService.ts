@@ -1,6 +1,7 @@
 import type { TargetDTO } from "./targetRepository.js";
 import { TargetRepository, TargetRepositoryError } from "./targetRepository.js";
 import { syncTargetScheduler as defaultSyncTargetScheduler } from "../scheduler/targetSchedulerSync.js";
+import { getPollingSchedulerClient } from "../polling/queue.js";
 
 export class TargetNotFoundError extends Error {
   readonly code = "TARGET_NOT_FOUND" as const;
@@ -32,15 +33,13 @@ export class TargetService {
 
   constructor(options: TargetServiceOptions) {
     this.targetRepository = options.targetRepository;
-    const schedulerClient = options.schedulerClient;
+    const schedulerClient = options.schedulerClient ?? getPollingSchedulerClient();
 
     this.syncTargetScheduler =
       options.syncTargetScheduler ??
-      (schedulerClient
-        ? async (target) => {
-            await defaultSyncTargetScheduler(schedulerClient, target);
-          }
-        : () => {});
+      (async (target) => {
+        await defaultSyncTargetScheduler(schedulerClient, target);
+      });
   }
 
   async setTargetEnabled(targetId: number, enabled: boolean): Promise<TargetDTO> {

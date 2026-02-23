@@ -1,14 +1,32 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import Fastify from "fastify";
+
+const queueSchedulerUpsert = vi.fn(async () => undefined);
+const queueSchedulerRemove = vi.fn(async () => undefined);
+
+vi.mock("../../polling/queue.js", () => ({
+  getPollingSchedulerClient: () => ({
+    upsertJobScheduler: queueSchedulerUpsert,
+    removeJobScheduler: queueSchedulerRemove,
+  }),
+}));
 
 import { registerTargetRoutes } from "../../api/routes/targets.js";
 import { TargetRepository } from "../targetRepository.js";
 import { TargetService } from "../targetService.js";
 
 describe("target enable/disable lifecycle", () => {
+  beforeEach(() => {
+    queueSchedulerUpsert.mockReset();
+    queueSchedulerRemove.mockReset();
+  });
+
   it("preserves target identity", async () => {
     const repository = new TargetRepository();
-    const service = new TargetService({ targetRepository: repository });
+    const service = new TargetService({
+      targetRepository: repository,
+      syncTargetScheduler: () => undefined,
+    });
 
     const created = repository.createTarget({
       handle: "LifecycleTarget",
@@ -38,6 +56,25 @@ describe("target enable/disable lifecycle", () => {
     });
 
     expect(repository.listTargets()).toHaveLength(1);
+  });
+
+  it("default lifecycle syncs scheduler", async () => {
+    const repository = new TargetRepository();
+    const service = new TargetService({ targetRepository: repository });
+
+    const created = repository.createTarget({
+      handle: "DefaultScheduler",
+      handleNormalized: "defaultscheduler",
+      pollIntervalMinutes: 4,
+    });
+
+    await service.setTargetEnabled(created.id, false);
+    await service.setTargetEnabled(created.id, true);
+
+    expect(queueSchedulerRemove).toHaveBeenCalledWith(`target:${created.id}`);
+    expect(queueSchedulerUpsert).toHaveBeenCalledWith(`target:${created.id}`, {
+      every: 240_000,
+    });
   });
 
   it("scheduler sync on enable disable", async () => {
@@ -75,7 +112,10 @@ describe("target enable/disable lifecycle", () => {
 
   it("returns not-found for unknown target id", async () => {
     const repository = new TargetRepository();
-    const service = new TargetService({ targetRepository: repository });
+    const service = new TargetService({
+      targetRepository: repository,
+      syncTargetScheduler: () => undefined,
+    });
 
     await expect(service.setTargetEnabled(999, false)).rejects.toMatchObject({
       code: "TARGET_NOT_FOUND",
