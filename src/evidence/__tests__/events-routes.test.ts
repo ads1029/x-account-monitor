@@ -8,7 +8,6 @@ import {
 import { registerEventRoutes } from "../../api/routes/events.js";
 import {
   InMemoryChangeEventRepository,
-  type ChangeEventRepository,
 } from "../changeEventRepository.js";
 import type { ChangeEvent } from "../changeEvent.js";
 
@@ -78,6 +77,140 @@ describe("event routes", () => {
     });
     expect(detailResponse.statusCode).toBe(200);
     expect(detailResponse.json()).toEqual({ event: newerEvent });
+
+    await app.close();
+  });
+
+  it("filters timeline by targetId query", async () => {
+    const changeEventRepository = new InMemoryChangeEventRepository();
+    const app = Fastify();
+    await registerEventRoutes(app, { changeEventRepository });
+
+    changeEventRepository.record(
+      createEvent({ id: "evt-7", targetId: 7, detectedAt: "2026-02-24T00:03:00.000Z" }),
+    );
+    changeEventRepository.record(
+      createEvent({ id: "evt-11", targetId: 11, detectedAt: "2026-02-24T00:04:00.000Z" }),
+    );
+
+    const timelineResponse = await app.inject({
+      method: "GET",
+      url: "/events?targetId=7",
+    });
+
+    expect(timelineResponse.statusCode).toBe(200);
+    expect(timelineResponse.json()).toEqual({
+      events: [
+        expect.objectContaining({
+          id: "evt-7",
+          targetId: 7,
+        }),
+      ],
+    });
+
+    await app.close();
+  });
+
+  it("keeps stable tie-break ordering on equal detectedAt", async () => {
+    const changeEventRepository = new InMemoryChangeEventRepository();
+    const app = Fastify();
+    await registerEventRoutes(app, { changeEventRepository });
+
+    changeEventRepository.record(
+      createEvent({
+        id: "evt-2",
+        targetId: 5,
+        detectedAt: "2026-02-24T00:00:00.000Z",
+        afterFingerprint: "fp-after-2",
+      }),
+    );
+    changeEventRepository.record(
+      createEvent({
+        id: "evt-10",
+        targetId: 5,
+        detectedAt: "2026-02-24T00:00:00.000Z",
+        afterFingerprint: "fp-after-10",
+      }),
+    );
+
+    const timelineResponse = await app.inject({ method: "GET", url: "/events" });
+    expect(timelineResponse.statusCode).toBe(200);
+    expect(timelineResponse.json()).toMatchObject({
+      events: [{ id: "evt-10" }, { id: "evt-2" }],
+    });
+
+    await app.close();
+  });
+
+  it("returns 404 for unknown event ids", async () => {
+    const changeEventRepository = new InMemoryChangeEventRepository();
+    const app = Fastify();
+    await registerEventRoutes(app, { changeEventRepository });
+
+    const detailResponse = await app.inject({
+      method: "GET",
+      url: "/events/evt-missing",
+    });
+
+    expect(detailResponse.statusCode).toBe(404);
+    expect(detailResponse.json()).toEqual({
+      code: "EVENT_NOT_FOUND",
+      message: "Event evt-missing was not found",
+    });
+
+    await app.close();
+  });
+
+  it("returns exact event detail metadata and diff fields", async () => {
+    const changeEventRepository = new InMemoryChangeEventRepository();
+    const app = Fastify();
+    await registerEventRoutes(app, { changeEventRepository });
+
+    const event = createEvent({
+      id: "evt-detail",
+      targetId: 42,
+      handleNormalized: "trace-target",
+      sourceUrl: "https://x.com/trace-target",
+      detectedAt: "2026-02-24T01:02:03.456Z",
+      beforeFingerprint: null,
+      afterFingerprint: "fp-after-detail",
+      diff: {
+        beforeFingerprint: null,
+        afterFingerprint: "fp-after-detail",
+        reasons: ["timeline.video.updated", "timeline.text.updated"],
+        added: ["tweet:100"],
+        removed: ["tweet:99"],
+        updated: ["video:200"],
+      },
+      evidence: {
+        mode: "full-page-archive",
+        collectorVersion: "collector@2.0.0",
+        artifacts: [
+          {
+            mode: "full-page-archive",
+            key: "events/evt-detail/page.html",
+            hash: "sha256-page",
+            mimeType: "text/html",
+          },
+          {
+            mode: "full-page-archive",
+            key: "events/evt-detail/page.png",
+            hash: "sha256-image",
+            mimeType: "image/png",
+          },
+        ],
+      },
+    });
+
+    changeEventRepository.record(event);
+
+    const detailResponse = await app.inject({
+      method: "GET",
+      url: "/events/evt-detail",
+    });
+
+    expect(detailResponse.statusCode).toBe(200);
+    expect(detailResponse.json()).toEqual({ event });
 
     await app.close();
   });
