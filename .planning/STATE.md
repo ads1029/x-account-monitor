@@ -9,10 +9,10 @@
 ## Current Position
 
 - **Current Phase**: 3 - Multi-Modal Change Detection
-- **Current Plan**: 03-01 complete (next: 03-02-PLAN.md)
-- **Overall Status**: Phase 3 in progress with canonical snapshot and meaningful-change detector core delivered
+- **Current Plan**: 03-02 complete (next: 03-03-PLAN.md)
+- **Overall Status**: Phase 3 in progress with rendered capture + modality extraction contracts delivered
 - **Progress**: 2/5 phases complete (40%)
-- **Progress Bar**: [##---] 40% (phase plans: 5/5 complete across Phases 1-2)
+- **Progress Bar**: [##---] 40% (phase plans: 7/8 complete across Phases 1-3)
 
 ## Performance Metrics
 
@@ -20,7 +20,7 @@
 - **Requirements mapped to phases**: 18/18
 - **Roadmap phases**: 5
 - **Coverage health**: Complete (no orphans, no duplicates)
-- **Latest execution**: Phase 03 Plan 01 in 3 min (3 tasks, 4 files)
+- **Latest execution**: Phase 03 Plan 02 in 4 min (3 tasks, 5 files)
 
 ## Accumulated Context
 
@@ -42,6 +42,9 @@
 - [Phase 03]: Canonicalization strips URL query/hash noise and normalizes handle/text before fingerprinting.
 - [Phase 03]: Baseline initializes on first successful capture, updates on meaningful accepted deltas, and remains unchanged for invalid/no-delta runs.
 - [Phase 03]: Detector emits per-modality reasons so text/image/video regressions are explicit and testable.
+- [Phase 03]: Rendered capture readiness now requires visible main/timeline plus semantic markers and returns explicit capture-error codes on invalid states.
+- [Phase 03]: Extractor output is deterministic by stableId ordering and media identity normalization that strips query/hash volatility.
+- [Phase 03]: Selector-pattern HTML fallback is allowed when DOM post arrays are empty but semantic markers are valid.
 
 ### Roadmap Evolution
 
@@ -49,7 +52,6 @@
 
 ### TODOs
 
-- Execute Phase 3 Plan 02 (Playwright rendered capture + modality extraction contracts).
 - Integrate capture + detector path into poll worker flow in Phase 3 Plan 03.
 
 ### Blockers
@@ -58,6 +60,6 @@
 
 ## Session Continuity
 
-- **Last session**: 2026-02-24T12:12:31Z (plan execution)
-- **Stopped at**: Completed 03-01-PLAN.md
+- **Last session**: 2026-02-24T12:13:11Z (plan execution)
+- **Stopped at**: Completed 03-02-PLAN.md
 - **Resume file**: None

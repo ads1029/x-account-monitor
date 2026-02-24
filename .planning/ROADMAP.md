@@ -55,8 +55,8 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 03-01-PLAN.md - Build canonical multi-modal snapshot and meaningful-change detector core.
-- [ ] 03-02-PLAN.md - Add Playwright rendered capture layer and modality-aware extraction contracts.
+- [x] 03-01-PLAN.md - Build canonical multi-modal snapshot and meaningful-change detector core.
+- [x] 03-02-PLAN.md - Add Playwright rendered capture layer and modality-aware extraction contracts.
 - [ ] 03-03-PLAN.md - Integrate capture+detector into pollTarget execution with worker-compatible tests.
 
 ### Phase 4: Evidence Timeline and Traceability
@@ -68,7 +68,12 @@ Plans:
   2. User can choose full-page snapshot/archive mode as the evidence format for change events.
   3. User can view before/after diff information for each detected change event.
   4. User can browse a chronological timeline and open any event with timestamp and source metadata.
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 04-01-PLAN.md - Define immutable change-event contracts and deterministic timeline repository foundations.
+- [ ] 04-02-PLAN.md - Add target evidence-mode config and worker-integrated change-only evidence event writes.
+- [ ] 04-03-PLAN.md - Expose chronological event timeline and event-detail APIs with strict traceability payloads.
 
 ### Phase 5: Change Alerts
 **Goal**: Users are notified quickly for real changes without receiving noise for unchanged polls.
@@ -85,7 +90,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Target Onboarding and Control | 2/2 | Complete | 2026-02-24 |
 | 2. Reliable Polling Visibility | 3/3 | Complete | 2026-02-24 |
-| 3. Multi-Modal Change Detection | 1/3 | In Progress|  |
+| 3. Multi-Modal Change Detection | 2/3 | In Progress |  |
 | 4. Evidence Timeline and Traceability | 0/0 | Not started | - |
 | 5. Change Alerts | 0/0 | Not started | - |
 
