@@ -71,9 +71,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 04-01-PLAN.md - Define immutable change-event contracts and deterministic timeline repository foundations.
+- [x] 04-01-PLAN.md - Define immutable change-event contracts and deterministic timeline repository foundations.
 - [ ] 04-02-PLAN.md - Add target evidence-mode config and worker-integrated change-only evidence event writes.
-- [ ] 04-03-PLAN.md - Expose chronological event timeline and event-detail APIs with strict traceability payloads.
+- [x] 04-03-PLAN.md - Expose chronological event timeline and event-detail APIs with strict traceability payloads.
 
 ### Phase 5: Change Alerts
 **Goal**: Users are notified quickly for real changes without receiving noise for unchanged polls.
@@ -82,7 +82,11 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. User receives an email or webhook alert when a new change event is recorded.
   2. User receives no alert for poll outcomes that conclude with no detected change.
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 05-01-PLAN.md - Build idempotent webhook alert dispatch primitives and delivery ledger.
+- [ ] 05-02-PLAN.md - Wire change-event-gated dispatch into worker flow and expose alert APIs.
 
 ## Progress Table
 
@@ -91,8 +95,8 @@ Plans:
 | 1. Target Onboarding and Control | 2/2 | Complete | 2026-02-24 |
 | 2. Reliable Polling Visibility | 3/3 | Complete | 2026-02-24 |
 | 3. Multi-Modal Change Detection | 3/3 | Complete | 2026-02-24 |
-| 4. Evidence Timeline and Traceability | 1/3 | In Progress|  |
-| 5. Change Alerts | 0/0 | Not started | - |
+| 4. Evidence Timeline and Traceability | 2/3 | In Progress |  |
+| 5. Change Alerts | 0/2 | Not started | - |
 
 ## Coverage Check
 

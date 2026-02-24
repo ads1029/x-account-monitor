@@ -9,10 +9,10 @@
 ## Current Position
 
 - **Current Phase**: 4 - Evidence Timeline and Traceability
-- **Current Plan**: 04-01 complete (next: 04-02-PLAN.md)
-- **Overall Status**: Phase 4 in progress with immutable change-event contracts and deterministic timeline repository validated
+- **Current Plan**: 04-03 complete (remaining: 04-02-PLAN.md summary/state sync)
+- **Overall Status**: Phase 4 in progress with event repository foundations plus timeline/detail API contracts validated
 - **Progress**: 3/5 phases complete (60%)
-- **Progress Bar**: [###--] 60% (phase plans: 9/11 complete across Phases 1-4)
+- **Progress Bar**: [###--] 60% (phase plans: 10/11 complete across Phases 1-4)
 
 ## Performance Metrics
 
@@ -20,7 +20,7 @@
 - **Requirements mapped to phases**: 18/18
 - **Roadmap phases**: 5
 - **Coverage health**: Complete (no orphans, no duplicates)
-- **Latest execution**: Phase 04 Plan 01 in 2 min (3 tasks, 3 files)
+- **Latest execution**: Phase 04 Plan 03 in 2 min (3 tasks, 3 files)
 
 ## Accumulated Context
 
@@ -50,6 +50,8 @@
 - [Phase 03]: Capture/detection integration failures must surface as worker failures and never be converted into successful no-change outcomes.
 - [Phase 04]: Repository dedup key uses targetId+afterFingerprint+detectedAt minute bucket to suppress retry duplicates deterministically.
 - [Phase 04]: Change-event repository returns cloned DTOs on record/list/detail paths to keep persisted payload immutable for downstream APIs.
+- [Phase 04]: Timeline/detail routes return repository DTOs directly to preserve diff/evidence metadata without lossy reshaping.
+- [Phase 04]: Timeline API supports optional targetId filtering while retaining deterministic newest-first + id tie-break ordering.
 
 ### Roadmap Evolution
 
@@ -57,7 +59,7 @@
 
 ### TODOs
 
-- Execute Phase 4 Plan 02 to integrate evidence capture mode and change-only event writes in worker flow.
+- Backfill Phase 4 Plan 02 summary/state metadata so phase sequence reflects completed evidence-mode worker integration.
 
 ### Blockers
 
@@ -65,6 +67,6 @@
 
 ## Session Continuity
 
-- **Last session**: 2026-02-24T12:31:26Z (plan execution)
-- **Stopped at**: Completed 04-01-PLAN.md
+- **Last session**: 2026-02-24T12:44:51Z (plan execution)
+- **Stopped at**: Completed 04-03-PLAN.md
 - **Resume file**: None
