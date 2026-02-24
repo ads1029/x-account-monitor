@@ -31,9 +31,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [ ] **EVID-01**: User can automatically save a screenshot when a change is detected
 - [ ] **EVID-02**: User can choose full-page snapshot/archive mode as evidence format for detected changes
-- [ ] **EVID-03**: User can view before/after diff information for each detected change event
-- [ ] **EVID-04**: User can browse a chronological timeline of all detected change events
-- [ ] **EVID-05**: User can open each event with timestamp and source metadata for traceability
+- [x] **EVID-03**: User can view before/after diff information for each detected change event
+- [x] **EVID-04**: User can browse a chronological timeline of all detected change events
+- [x] **EVID-05**: User can open each event with timestamp and source metadata for traceability
 
 ### Alerts
 
@@ -89,9 +89,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CAPT-05 | Phase 3 | Complete |
 | EVID-01 | Phase 4 | Pending |
 | EVID-02 | Phase 4 | Pending |
-| EVID-03 | Phase 4 | Pending |
-| EVID-04 | Phase 4 | Pending |
-| EVID-05 | Phase 4 | Pending |
+| EVID-03 | Phase 4 | Complete |
+| EVID-04 | Phase 4 | Complete |
+| EVID-05 | Phase 4 | Complete |
 | ALRT-01 | Phase 5 | Pending |
 | ALRT-02 | Phase 5 | Pending |
 

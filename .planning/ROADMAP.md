@@ -91,7 +91,7 @@ Plans:
 | 1. Target Onboarding and Control | 2/2 | Complete | 2026-02-24 |
 | 2. Reliable Polling Visibility | 3/3 | Complete | 2026-02-24 |
 | 3. Multi-Modal Change Detection | 3/3 | Complete | 2026-02-24 |
-| 4. Evidence Timeline and Traceability | 0/3 | Not started | - |
+| 4. Evidence Timeline and Traceability | 1/3 | In Progress|  |
 | 5. Change Alerts | 0/0 | Not started | - |
 
 ## Coverage Check
