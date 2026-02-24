@@ -8,6 +8,7 @@ import {
 } from "../schemas/targets.js";
 import { normalizeHandle, validateHandle } from "../../targets/handle.js";
 import {
+  type EvidenceMode,
   TargetRepository,
   TargetRepositoryError,
 } from "../../targets/targetRepository.js";
@@ -31,6 +32,7 @@ type RegisterTargetRoutesOptions = {
 type CreateTargetBody = {
   handle: string;
   pollIntervalMinutes: number;
+  evidenceMode?: EvidenceMode;
 };
 
 type SetTargetEnabledParams = {
@@ -61,7 +63,7 @@ export async function registerTargetRoutes(
     "/targets",
     { schema: createTargetSchema },
     async (request, reply) => {
-      const { handle, pollIntervalMinutes } = request.body;
+      const { handle, pollIntervalMinutes, evidenceMode } = request.body;
 
       if (!validateHandle(handle)) {
         return reply.status(400).send({
@@ -77,6 +79,7 @@ export async function registerTargetRoutes(
           handle: handle.trim(),
           handleNormalized,
           pollIntervalMinutes,
+          evidenceMode,
         });
 
         return reply.status(201).send({ target });

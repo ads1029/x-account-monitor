@@ -59,6 +59,26 @@ describe("schema invariants", () => {
       }),
     ).toThrowError(TargetRepositoryError);
   });
+
+  it("persists evidence mode with screenshot default", () => {
+    const repository = new TargetRepository();
+
+    const defaultMode = repository.createTarget({
+      handle: "DefaultMode",
+      handleNormalized: "defaultmode",
+      pollIntervalMinutes: 3,
+    });
+
+    const archiveMode = repository.createTarget({
+      handle: "ArchiveMode",
+      handleNormalized: "archivemode",
+      pollIntervalMinutes: 3,
+      evidenceMode: "full-page-archive",
+    });
+
+    expect(defaultMode.evidenceMode).toBe("screenshot");
+    expect(archiveMode.evidenceMode).toBe("full-page-archive");
+  });
 });
 
 describe("create and list targets", () => {
@@ -91,6 +111,7 @@ describe("create and list targets", () => {
     expect(listBody.targets[0]).toMatchObject({
       handle: "Monitor_One",
       handleNormalized: "monitor_one",
+      evidenceMode: "screenshot",
       pollIntervalMinutes: 4,
       isEnabled: true,
     });
@@ -164,6 +185,36 @@ describe("create and list targets", () => {
 
     expect(listResponse.statusCode).toBe(200);
     expect(listResponse.json().targets).toHaveLength(1);
+
+    await app.close();
+  });
+
+  it("accepts and returns full-page archive evidence mode", async () => {
+    const repository = new TargetRepository();
+    const app = Fastify();
+
+    await registerTargetRoutes(app, { targetRepository: repository });
+
+    const createResponse = await app.inject({
+      method: "POST",
+      url: "/targets",
+      payload: {
+        handle: "ArchiveTarget",
+        pollIntervalMinutes: 4,
+        evidenceMode: "full-page-archive",
+      },
+    });
+
+    expect(createResponse.statusCode).toBe(201);
+    expect(createResponse.json().target.evidenceMode).toBe("full-page-archive");
+
+    const listResponse = await app.inject({
+      method: "GET",
+      url: "/targets",
+    });
+
+    expect(listResponse.statusCode).toBe(200);
+    expect(listResponse.json().targets[0].evidenceMode).toBe("full-page-archive");
 
     await app.close();
   });

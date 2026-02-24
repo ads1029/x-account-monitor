@@ -6,6 +6,10 @@ export const createTargetSchema = {
     properties: {
       handle: { type: "string", minLength: 1 },
       pollIntervalMinutes: { type: "integer", minimum: 3, maximum: 5 },
+      evidenceMode: {
+        type: "string",
+        enum: ["screenshot", "full-page-archive"],
+      },
     },
   },
   response: {
@@ -21,6 +25,7 @@ export const createTargetSchema = {
             "id",
             "handle",
             "handleNormalized",
+            "evidenceMode",
             "pollIntervalMinutes",
             "isEnabled",
             "createdAt",
@@ -31,6 +36,10 @@ export const createTargetSchema = {
             id: { type: "integer" },
             handle: { type: "string" },
             handleNormalized: { type: "string" },
+            evidenceMode: {
+              type: "string",
+              enum: ["screenshot", "full-page-archive"],
+            },
             pollIntervalMinutes: { type: "integer" },
             isEnabled: { type: "boolean" },
             createdAt: { type: "string" },
@@ -77,6 +86,7 @@ export const listTargetsSchema = {
               "id",
               "handle",
               "handleNormalized",
+              "evidenceMode",
               "pollIntervalMinutes",
               "isEnabled",
               "createdAt",
@@ -87,6 +97,10 @@ export const listTargetsSchema = {
               id: { type: "integer" },
               handle: { type: "string" },
               handleNormalized: { type: "string" },
+              evidenceMode: {
+                type: "string",
+                enum: ["screenshot", "full-page-archive"],
+              },
               pollIntervalMinutes: { type: "integer" },
               isEnabled: { type: "boolean" },
               createdAt: { type: "string" },

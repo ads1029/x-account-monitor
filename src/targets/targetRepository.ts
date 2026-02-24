@@ -2,6 +2,7 @@ export type TargetDTO = {
   id: number;
   handle: string;
   handleNormalized: string;
+  evidenceMode: EvidenceMode;
   pollIntervalMinutes: number;
   isEnabled: boolean;
   createdAt: string;
@@ -9,10 +10,13 @@ export type TargetDTO = {
   disabledAt: string | null;
 };
 
+export type EvidenceMode = "screenshot" | "full-page-archive";
+
 export type CreateTargetInput = {
   handle: string;
   handleNormalized: string;
   pollIntervalMinutes: number;
+  evidenceMode?: EvidenceMode;
 };
 
 export class TargetRepositoryError extends Error {
@@ -30,6 +34,7 @@ type PersistedTarget = {
   id: number;
   handle: string;
   handleNormalized: string;
+  evidenceMode: EvidenceMode;
   pollIntervalMinutes: number;
   isEnabled: boolean;
   createdAt: Date;
@@ -59,6 +64,7 @@ export class TargetRepository {
       id: this.nextId,
       handle: input.handle,
       handleNormalized: input.handleNormalized,
+      evidenceMode: input.evidenceMode ?? "screenshot",
       pollIntervalMinutes: input.pollIntervalMinutes,
       isEnabled: true,
       createdAt: now,
@@ -114,6 +120,7 @@ export class TargetRepository {
       id: row.id,
       handle: row.handle,
       handleNormalized: row.handleNormalized,
+      evidenceMode: row.evidenceMode,
       pollIntervalMinutes: row.pollIntervalMinutes,
       isEnabled: row.isEnabled,
       createdAt: row.createdAt.toISOString(),
