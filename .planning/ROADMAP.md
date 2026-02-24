@@ -7,8 +7,8 @@
 ## Phases
 
 - [x] **Phase 1: Target Onboarding and Control** - Users can register X targets and control whether each target is actively monitored.
-- [ ] **Phase 2: Reliable Polling Visibility** - Users can run continuous 3-5 minute monitoring and see successful/failed check status.
-- [ ] **Phase 3: Multi-Modal Change Detection** - Users can detect meaningful text, image, and video changes from rendered X pages.
+- [x] **Phase 2: Reliable Polling Visibility** - Users can run continuous 3-5 minute monitoring and see successful/failed check status.
+- [x] **Phase 3: Multi-Modal Change Detection** - Users can detect meaningful text, image, and video changes from rendered X pages.
 - [ ] **Phase 4: Evidence Timeline and Traceability** - Users can review chronological change events with before/after context and evidence artifacts.
 - [ ] **Phase 5: Change Alerts** - Users can receive notifications only when real change events are recorded.
 
@@ -57,7 +57,7 @@ Plans:
 Plans:
 - [x] 03-01-PLAN.md - Build canonical multi-modal snapshot and meaningful-change detector core.
 - [x] 03-02-PLAN.md - Add Playwright rendered capture layer and modality-aware extraction contracts.
-- [ ] 03-03-PLAN.md - Integrate capture+detector into pollTarget execution with worker-compatible tests.
+- [x] 03-03-PLAN.md - Integrate capture+detector into pollTarget execution with worker-compatible tests.
 
 ### Phase 4: Evidence Timeline and Traceability
 **Goal**: Users can inspect each detected change as a verifiable event with timeline context and evidence options.
@@ -90,8 +90,8 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Target Onboarding and Control | 2/2 | Complete | 2026-02-24 |
 | 2. Reliable Polling Visibility | 3/3 | Complete | 2026-02-24 |
-| 3. Multi-Modal Change Detection | 2/3 | In Progress |  |
-| 4. Evidence Timeline and Traceability | 0/0 | Not started | - |
+| 3. Multi-Modal Change Detection | 3/3 | Complete | 2026-02-24 |
+| 4. Evidence Timeline and Traceability | 0/3 | Not started | - |
 | 5. Change Alerts | 0/0 | Not started | - |
 
 ## Coverage Check
