@@ -86,7 +86,20 @@ Each task was committed atomically:
 
 ## Deviations from Plan
 
-None - plan executed exactly as written.
+### Auto-fixed Issues
+
+**1. [Rule 3 - Blocking] STATE.md updater commands could not parse legacy state format**
+- **Found during:** Post-task metadata/state update
+- **Issue:** `state advance-plan`, `state update-progress`, and `state record-metric` failed because the current `STATE.md` shape did not match gsd-tools parsing expectations.
+- **Fix:** Applied required position/session/performance updates directly in `.planning/STATE.md` and continued automated roadmap/requirements updates through gsd-tools.
+- **Files modified:** `.planning/STATE.md`
+- **Verification:** Confirmed `STATE.md` now reflects Phase 3 Plan 01 completion context and `ROADMAP.md` shows Phase 3 progress as `1/3`.
+- **Committed in:** `c265e39` (metadata commit)
+
+---
+
+**Total deviations:** 1 auto-fixed (1 blocking)
+**Impact on plan:** No scope creep; fallback update path kept planning metadata accurate despite tool parse mismatch.
 
 ## Issues Encountered
 None.
