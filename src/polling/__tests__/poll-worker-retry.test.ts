@@ -83,6 +83,25 @@ function createExtractedSnapshot(input: {
   };
 }
 
+function createRenderedCaptureFixture(capturedAt: string) {
+  return {
+    sourceUrl: "https://x.com/example",
+    finalUrl: "https://x.com/example",
+    capturedAt,
+    html: "<main><article data-testid=\"tweet\">content</article></main>",
+    screenshot: {
+      bytes: 2048,
+      mimeType: "image/png" as const,
+    },
+    dom: {
+      mainVisible: true,
+      timelineVisible: true,
+      semanticMarkers: ["tweetText"],
+      posts: [],
+    },
+  };
+}
+
 describe("poll worker retry behavior", () => {
   beforeEach(() => {
     queueCtor.mockReset();
@@ -213,7 +232,11 @@ describe("poll worker retry behavior", () => {
 
   it("records successful changed and no-change outcomes using pollTarget executor", async () => {
     const pollRunRepository = new PollRunRepository();
-    const capture = vi.fn(async () => ({}) as never);
+    const capture = vi
+      .fn()
+      .mockResolvedValueOnce(createRenderedCaptureFixture("2026-02-24T00:00:00.000Z") as never)
+      .mockResolvedValueOnce(createRenderedCaptureFixture("2026-02-24T00:01:00.000Z") as never)
+      .mockResolvedValueOnce(createRenderedCaptureFixture("2026-02-24T00:02:00.000Z") as never);
     const extract = vi
       .fn()
       .mockReturnValueOnce(
@@ -315,7 +338,7 @@ describe("poll worker retry behavior", () => {
           handleNormalized: "example",
         }),
       },
-      capture: vi.fn(async () => ({}) as never),
+      capture: vi.fn(async () => createRenderedCaptureFixture("2026-02-24T00:03:00.000Z") as never),
       extract,
     });
 

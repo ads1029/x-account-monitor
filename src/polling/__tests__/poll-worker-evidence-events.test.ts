@@ -164,4 +164,67 @@ describe("poll worker change evidence events", () => {
       hash: expect.stringMatching(/^sha256:/),
     });
   });
+
+  it("writes change events only when didChange is true", async () => {
+    const changeEventRepository = new InMemoryChangeEventRepository();
+    const pollTarget = vi
+      .fn()
+      .mockResolvedValueOnce({ didChange: false })
+      .mockResolvedValueOnce({
+        didChange: true,
+        changeEventCandidate: {
+          targetId: 3,
+          handleNormalized: "example",
+          sourceUrl: "https://x.com/example",
+          detectedAt: "2026-02-24T10:00:00.000Z",
+          beforeFingerprint: "fp-before",
+          afterFingerprint: "fp-after",
+          diff: {
+            beforeFingerprint: "fp-before",
+            afterFingerprint: "fp-after",
+            reasons: ["text.updated"],
+            added: [],
+            removed: [],
+            updated: ["tweet-1"],
+          },
+          evidence: {
+            mode: "screenshot" as const,
+            collectorVersion: "capture@1.2.0",
+            artifacts: [
+              {
+                mode: "screenshot" as const,
+                key: "targets/3/events/test/screenshot.png",
+                hash: "sha256:abc",
+                mimeType: "image/png",
+              },
+            ],
+          },
+        },
+      });
+
+    createPollWorker({
+      connection: { host: "redis" },
+      pollRunRepository: {
+        recordSuccessfulRun: vi.fn(),
+        recordFailedRun: vi.fn(),
+      } as never,
+      pollTarget,
+      changeEventRepository,
+      now: () => new Date("2026-02-24T10:10:00.000Z"),
+    });
+
+    await workerProcessor?.({
+      data: { targetId: 3 },
+      attemptsMade: 0,
+      opts: { attempts: 3 },
+    });
+    await workerProcessor?.({
+      data: { targetId: 3 },
+      attemptsMade: 0,
+      opts: { attempts: 3 },
+    });
+
+    expect(changeEventRepository.listTimeline()).toHaveLength(1);
+    expect(changeEventRepository.listTimeline()[0].targetId).toBe(3);
+  });
 });

@@ -1,11 +1,15 @@
 import { Worker, type Job } from "bullmq";
+import { createHash } from "node:crypto";
 
 import { type PollingJobData, POLLING_QUEUE_NAME } from "./queue.js";
 import { PollRunRepository } from "./pollRunRepository.js";
 import { isTransientFailure } from "./transientFailure.js";
+import type { ChangeEventRepository } from "../evidence/changeEventRepository.js";
+import type { ChangeEvent } from "../evidence/changeEvent.js";
 
 export type PollTargetResult = {
   didChange: boolean;
+  changeEventCandidate?: Omit<ChangeEvent, "id"> | null;
 };
 
 export type PollTargetExecutor = (
@@ -17,6 +21,7 @@ type CreatePollWorkerOptions = {
   queueName?: string;
   pollRunRepository: PollRunRepository;
   pollTarget: PollTargetExecutor;
+  changeEventRepository?: ChangeEventRepository;
   now?: () => Date;
 };
 
@@ -76,6 +81,16 @@ function getMaxAttempts(job: Job<PollingJobData>): number {
   return job.opts.attempts ?? 1;
 }
 
+function createEventId(candidate: Omit<ChangeEvent, "id">): string {
+  const seed = [
+    candidate.targetId.toString(),
+    candidate.detectedAt,
+    candidate.afterFingerprint,
+    candidate.beforeFingerprint ?? "none",
+  ].join(":");
+  return `evt-${createHash("sha256").update(seed).digest("hex").slice(0, 16)}`;
+}
+
 export function createPollWorker(options: CreatePollWorkerOptions): Worker<PollingJobData> {
   const now = options.now ?? (() => new Date());
 
@@ -94,6 +109,13 @@ export function createPollWorker(options: CreatePollWorkerOptions): Worker<Polli
           attemptsMade: getCurrentAttempt(job),
           didChange: result.didChange,
         });
+
+        if (result.didChange && result.changeEventCandidate && options.changeEventRepository) {
+          options.changeEventRepository.record({
+            id: createEventId(result.changeEventCandidate),
+            ...result.changeEventCandidate,
+          });
+        }
       } catch (error) {
         const attemptsMade = getCurrentAttempt(job);
         const maxAttempts = getMaxAttempts(job);
