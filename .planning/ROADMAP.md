@@ -9,7 +9,7 @@
 - [x] **Phase 1: Target Onboarding and Control** - Users can register X targets and control whether each target is actively monitored.
 - [x] **Phase 2: Reliable Polling Visibility** - Users can run continuous 3-5 minute monitoring and see successful/failed check status.
 - [x] **Phase 3: Multi-Modal Change Detection** - Users can detect meaningful text, image, and video changes from rendered X pages.
-- [ ] **Phase 4: Evidence Timeline and Traceability** - Users can review chronological change events with before/after context and evidence artifacts.
+- [x] **Phase 4: Evidence Timeline and Traceability** - Users can review chronological change events with before/after context and evidence artifacts. (completed 2026-02-24)
 - [ ] **Phase 5: Change Alerts** - Users can receive notifications only when real change events are recorded.
 
 ## Phase Details
@@ -72,7 +72,7 @@ Plans:
 
 Plans:
 - [x] 04-01-PLAN.md - Define immutable change-event contracts and deterministic timeline repository foundations.
-- [ ] 04-02-PLAN.md - Add target evidence-mode config and worker-integrated change-only evidence event writes.
+- [x] 04-02-PLAN.md - Add target evidence-mode config and worker-integrated change-only evidence event writes.
 - [x] 04-03-PLAN.md - Expose chronological event timeline and event-detail APIs with strict traceability payloads.
 
 ### Phase 5: Change Alerts
@@ -95,7 +95,7 @@ Plans:
 | 1. Target Onboarding and Control | 2/2 | Complete | 2026-02-24 |
 | 2. Reliable Polling Visibility | 3/3 | Complete | 2026-02-24 |
 | 3. Multi-Modal Change Detection | 3/3 | Complete | 2026-02-24 |
-| 4. Evidence Timeline and Traceability | 2/3 | In Progress |  |
+| 4. Evidence Timeline and Traceability | 3/3 | Complete   | 2026-02-24 |
 | 5. Change Alerts | 0/2 | Not started | - |
 
 ## Coverage Check
