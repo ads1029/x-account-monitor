@@ -74,7 +74,7 @@ export function assertRenderedCaptureReady(payload: RenderedCapturePayload): voi
     );
   }
 
-  if (payload.dom.semanticMarkers.length === 0 || payload.dom.posts.length === 0) {
+  if (payload.dom.semanticMarkers.length === 0) {
     throw new RenderedCaptureError(
       "CAPTURE_SEMANTIC_INVALID",
       "Rendered capture failed semantic validation for extractable timeline content",
