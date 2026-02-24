@@ -4,6 +4,8 @@ import {
   buildCanonicalSnapshot,
   fingerprintCanonicalSnapshot,
 } from "../canonicalSnapshot.js";
+import { InMemoryDetectionBaselineRepository } from "../baselineRepository.js";
+import { detectMeaningfulChange } from "../changeDetector.js";
 
 describe("canonical snapshot", () => {
   it("canonical fingerprint stays stable", () => {
@@ -71,5 +73,89 @@ describe("canonical snapshot", () => {
     expect(fingerprintCanonicalSnapshot(first)).toBe(
       fingerprintCanonicalSnapshot(second),
     );
+  });
+});
+
+describe("meaningful change detector", () => {
+  it("suppresses no-meaningful-delta runs", () => {
+    const baselineRepository = new InMemoryDetectionBaselineRepository();
+    const targetId = 42;
+
+    const initialResult = detectMeaningfulChange({
+      targetId,
+      baselineRepository,
+      snapshot: {
+        handle: "example_user",
+        posts: [
+          {
+            stableId: "tweet-1",
+            text: "first post",
+            media: [
+              {
+                kind: "image",
+                src: "https://cdn.example.com/photo.jpg?cache=1",
+              },
+            ],
+          },
+        ],
+      },
+      capturedAt: "2026-02-24T00:00:00.000Z",
+    });
+
+    expect(initialResult.didChange).toBe(false);
+    expect(initialResult.reason).toBe("baseline-initialized");
+
+    const rerunResult = detectMeaningfulChange({
+      targetId,
+      baselineRepository,
+      snapshot: {
+        handle: "@EXAMPLE_USER",
+        posts: [
+          {
+            stableId: "tweet-1",
+            text: "  first post  ",
+            media: [
+              {
+                kind: "image",
+                src: "https://cdn.example.com/photo.jpg?cache=999",
+              },
+            ],
+          },
+        ],
+      },
+      capturedAt: "2026-02-24T00:01:00.000Z",
+    });
+
+    expect(rerunResult).toMatchObject({
+      didChange: false,
+      reason: "no-meaningful-delta",
+      modalities: {
+        text: { changed: false },
+        image: { changed: false },
+        video: { changed: false },
+      },
+    });
+
+    const baselineAfterNoDelta = baselineRepository.getBaselineForTarget(targetId);
+    expect(baselineAfterNoDelta?.capturedAt).toBe("2026-02-24T00:00:00.000Z");
+
+    const invalidCaptureResult = detectMeaningfulChange({
+      targetId,
+      baselineRepository,
+      snapshot: {
+        handle: "example_user",
+        posts: [],
+      },
+      captureSucceeded: false,
+      capturedAt: "2026-02-24T00:02:00.000Z",
+    });
+
+    expect(invalidCaptureResult).toMatchObject({
+      didChange: false,
+      reason: "capture-invalid",
+    });
+
+    const baselineAfterInvalid = baselineRepository.getBaselineForTarget(targetId);
+    expect(baselineAfterInvalid?.capturedAt).toBe("2026-02-24T00:00:00.000Z");
   });
 });
