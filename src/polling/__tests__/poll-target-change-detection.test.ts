@@ -3,6 +3,42 @@ import { describe, expect, it, vi } from "vitest";
 import { createPollTargetExecutor } from "../pollTarget.js";
 import { InMemoryDetectionBaselineRepository } from "../../detection/baselineRepository.js";
 
+function createExtractedSnapshot(input: {
+  capturedAt: string;
+  text?: string;
+  imageSrc?: string;
+  videoSrc?: string;
+}) {
+  const media = [
+    input.imageSrc
+      ? {
+          kind: "image" as const,
+          id: input.imageSrc,
+          src: input.imageSrc,
+        }
+      : null,
+    input.videoSrc
+      ? {
+          kind: "video" as const,
+          id: input.videoSrc,
+          src: input.videoSrc,
+        }
+      : null,
+  ].filter((entry): entry is { kind: "image" | "video"; id: string; src: string } => Boolean(entry));
+
+  return {
+    url: "https://x.com/example",
+    capturedAt: input.capturedAt,
+    records: [
+      {
+        stableId: "tweet-1",
+        text: input.text ?? "base post",
+        media,
+      },
+    ],
+  };
+}
+
 describe("poll target change detection", () => {
   it("bootstraps baseline without emitting change", async () => {
     const capture = vi.fn(async () => ({}) as never);
@@ -52,5 +88,115 @@ describe("poll target change detection", () => {
         capturedAt: "2026-02-24T00:00:00.000Z",
       }),
     );
+  });
+
+  it("detects modality deltas through pollTarget", async () => {
+    const snapshots = [
+      createExtractedSnapshot({
+        capturedAt: "2026-02-24T00:00:00.000Z",
+        text: "base post",
+        imageSrc: "https://cdn.x.com/media/base.jpg",
+      }),
+      createExtractedSnapshot({
+        capturedAt: "2026-02-24T00:01:00.000Z",
+        text: "base post",
+        imageSrc: "https://cdn.x.com/media/base.jpg",
+      }),
+      createExtractedSnapshot({
+        capturedAt: "2026-02-24T00:02:00.000Z",
+        text: "updated post text",
+        imageSrc: "https://cdn.x.com/media/base.jpg",
+      }),
+      createExtractedSnapshot({
+        capturedAt: "2026-02-24T00:03:00.000Z",
+        text: "updated post text",
+        imageSrc: "https://cdn.x.com/media/changed.jpg",
+      }),
+      createExtractedSnapshot({
+        capturedAt: "2026-02-24T00:04:00.000Z",
+        text: "updated post text",
+        imageSrc: "https://cdn.x.com/media/changed.jpg",
+        videoSrc: "https://video.x.com/clip/new.mp4",
+      }),
+    ];
+
+    const capture = vi.fn(async () => ({}) as never);
+    const extract = vi.fn(() => {
+      const next = snapshots.shift();
+      if (!next) {
+        throw new Error("test snapshot fixture exhausted");
+      }
+      return next;
+    });
+
+    const pollTarget = createPollTargetExecutor({
+      targetRepository: {
+        getTargetById: () => ({
+          id: 7,
+          handle: "Example",
+          handleNormalized: "example",
+        }),
+      },
+      baselineRepository: new InMemoryDetectionBaselineRepository(),
+      capture,
+      extract,
+    });
+
+    await expect(pollTarget(7)).resolves.toEqual({ didChange: false });
+    await expect(pollTarget(7)).resolves.toEqual({ didChange: false });
+    await expect(pollTarget(7)).resolves.toEqual({ didChange: true });
+    await expect(pollTarget(7)).resolves.toEqual({ didChange: true });
+    await expect(pollTarget(7)).resolves.toEqual({ didChange: true });
+  });
+
+  it("updates baseline only after successful comparisons", async () => {
+    const extract = vi
+      .fn()
+      .mockReturnValueOnce(
+        createExtractedSnapshot({
+          capturedAt: "2026-02-24T00:00:00.000Z",
+          text: "base post",
+          imageSrc: "https://cdn.x.com/media/base.jpg",
+        }),
+      )
+      .mockReturnValueOnce(
+        createExtractedSnapshot({
+          capturedAt: "2026-02-24T00:02:00.000Z",
+          text: "new post",
+          imageSrc: "https://cdn.x.com/media/base.jpg",
+        }),
+      )
+      .mockReturnValueOnce(
+        createExtractedSnapshot({
+          capturedAt: "2026-02-24T00:03:00.000Z",
+          text: "new post",
+          imageSrc: "https://cdn.x.com/media/base.jpg",
+        }),
+      );
+
+    const capture = vi
+      .fn()
+      .mockResolvedValueOnce({} as never)
+      .mockRejectedValueOnce(new Error("capture crashed"))
+      .mockResolvedValueOnce({} as never)
+      .mockResolvedValueOnce({} as never);
+
+    const pollTarget = createPollTargetExecutor({
+      targetRepository: {
+        getTargetById: () => ({
+          id: 11,
+          handle: "Example",
+          handleNormalized: "example",
+        }),
+      },
+      baselineRepository: new InMemoryDetectionBaselineRepository(),
+      capture,
+      extract,
+    });
+
+    await expect(pollTarget(11)).resolves.toEqual({ didChange: false });
+    await expect(pollTarget(11)).rejects.toThrow("capture crashed");
+    await expect(pollTarget(11)).resolves.toEqual({ didChange: true });
+    await expect(pollTarget(11)).resolves.toEqual({ didChange: false });
   });
 });
