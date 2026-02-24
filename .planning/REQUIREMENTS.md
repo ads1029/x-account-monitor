@@ -22,10 +22,10 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Capture and Detection
 
 - [ ] **CAPT-01**: User can monitor dynamic X page content that requires browser rendering
-- [ ] **CAPT-02**: User can detect text updates on the target account page
-- [ ] **CAPT-03**: User can detect image-related updates on the target account page
-- [ ] **CAPT-04**: User can detect video-related updates on the target account page
-- [ ] **CAPT-05**: User can avoid creating a new event when no meaningful content change is detected
+- [x] **CAPT-02**: User can detect text updates on the target account page
+- [x] **CAPT-03**: User can detect image-related updates on the target account page
+- [x] **CAPT-04**: User can detect video-related updates on the target account page
+- [x] **CAPT-05**: User can avoid creating a new event when no meaningful content change is detected
 
 ### Evidence and Timeline
 
@@ -83,10 +83,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | POLL-02 | Phase 2 | Complete |
 | POLL-03 | Phase 2 | Complete |
 | CAPT-01 | Phase 3 | Pending |
-| CAPT-02 | Phase 3 | Pending |
-| CAPT-03 | Phase 3 | Pending |
-| CAPT-04 | Phase 3 | Pending |
-| CAPT-05 | Phase 3 | Pending |
+| CAPT-02 | Phase 3 | Complete |
+| CAPT-03 | Phase 3 | Complete |
+| CAPT-04 | Phase 3 | Complete |
+| CAPT-05 | Phase 3 | Complete |
 | EVID-01 | Phase 4 | Pending |
 | EVID-02 | Phase 4 | Pending |
 | EVID-03 | Phase 4 | Pending |

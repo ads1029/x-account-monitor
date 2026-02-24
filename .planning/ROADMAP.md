@@ -52,7 +52,12 @@ Plans:
   2. User can detect text updates on the target account page.
   3. User can detect image-related updates and video-related updates on the target account page.
   4. User sees no new change event when no meaningful content change is detected.
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 03-01-PLAN.md - Build canonical multi-modal snapshot and meaningful-change detector core.
+- [ ] 03-02-PLAN.md - Add Playwright rendered capture layer and modality-aware extraction contracts.
+- [ ] 03-03-PLAN.md - Integrate capture+detector into pollTarget execution with worker-compatible tests.
 
 ### Phase 4: Evidence Timeline and Traceability
 **Goal**: Users can inspect each detected change as a verifiable event with timeline context and evidence options.
@@ -80,7 +85,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Target Onboarding and Control | 2/2 | Complete | 2026-02-24 |
 | 2. Reliable Polling Visibility | 3/3 | Complete | 2026-02-24 |
-| 3. Multi-Modal Change Detection | 0/0 | Not started | - |
+| 3. Multi-Modal Change Detection | 1/3 | In Progress|  |
 | 4. Evidence Timeline and Traceability | 0/0 | Not started | - |
 | 5. Change Alerts | 0/0 | Not started | - |
 
@@ -89,3 +94,12 @@ Plans:
 - Mapped requirements: 18/18
 - Orphaned requirements: 0
 - Duplicate mappings: 0
+
+### Phase 6: 增加一个 Phase 来把记录下来的图片变化或其他页面变化，储存为网页、截图或其他保存方式，并记录在本地
+
+**Goal:** [To be planned]
+**Depends on:** Phase 5
+**Plans:** 1/3 plans executed
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 6 to break down)
