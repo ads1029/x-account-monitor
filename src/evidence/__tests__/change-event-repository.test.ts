@@ -145,4 +145,127 @@ describe("in-memory change event repository", () => {
     expect(duplicate.id).toBe("evt-200");
     expect(repository.listTimeline()).toHaveLength(1);
   });
+
+  it("returns complete metadata and exact diff/evidence payload via getById", () => {
+    const repository = new InMemoryChangeEventRepository();
+    const event = createChangeEventFixture({
+      id: "evt-300",
+      targetId: 88,
+      detectedAt: "2026-02-24T12:45:00.000Z",
+      beforeFingerprint: "fp-before-300",
+      afterFingerprint: "fp-after-300",
+      diff: {
+        beforeFingerprint: "fp-before-300",
+        afterFingerprint: "fp-after-300",
+        reasons: ["text.updated", "image.updated"],
+        added: ["tweet-99"],
+        removed: ["tweet-97"],
+        updated: ["tweet-98"],
+      },
+      evidence: {
+        mode: "full-page-archive",
+        collectorVersion: "capture@1.1.0",
+        artifacts: [
+          {
+            mode: "full-page-archive",
+            key: "targets/88/events/evt-300/screenshot.png",
+            hash: "sha256:png300",
+            mimeType: "image/png",
+          },
+          {
+            mode: "full-page-archive",
+            key: "targets/88/events/evt-300/page.html",
+            hash: "sha256:html300",
+            mimeType: "text/html",
+          },
+        ],
+      },
+    });
+
+    repository.record(event);
+    const detail = repository.getById("evt-300");
+
+    expect(detail).not.toBeNull();
+    expect(detail).toEqual(event);
+    expect(detail?.sourceUrl).toBe("https://x.com/example");
+    expect(detail?.handleNormalized).toBe("example");
+    expect(detail?.detectedAt).toBe("2026-02-24T12:45:00.000Z");
+    expect(detail?.evidence.artifacts[1]).toEqual({
+      mode: "full-page-archive",
+      key: "targets/88/events/evt-300/page.html",
+      hash: "sha256:html300",
+      mimeType: "text/html",
+    });
+  });
+
+  it("filters timeline by target id", () => {
+    const repository = new InMemoryChangeEventRepository();
+
+    repository.record(createChangeEventFixture({ id: "evt-401", targetId: 10 }));
+    repository.record(
+      createChangeEventFixture({
+        id: "evt-402",
+        targetId: 11,
+        detectedAt: "2026-02-24T12:01:00.000Z",
+        afterFingerprint: "fp-after-402",
+        diff: {
+          beforeFingerprint: "fp-before-402",
+          afterFingerprint: "fp-after-402",
+          reasons: ["text.updated"],
+          added: ["tweet-402"],
+          removed: [],
+          updated: [],
+        },
+      }),
+    );
+    repository.record(
+      createChangeEventFixture({
+        id: "evt-403",
+        targetId: 10,
+        detectedAt: "2026-02-24T12:02:00.000Z",
+        afterFingerprint: "fp-after-403",
+        diff: {
+          beforeFingerprint: "fp-before-403",
+          afterFingerprint: "fp-after-403",
+          reasons: ["video.updated"],
+          added: ["clip-403"],
+          removed: [],
+          updated: ["tweet-403"],
+        },
+      }),
+    );
+
+    const forTarget10 = repository.listTimeline({ targetId: 10 });
+
+    expect(forTarget10.map((event) => event.id)).toEqual(["evt-403", "evt-401"]);
+  });
+
+  it("returns null for missing event id", () => {
+    const repository = new InMemoryChangeEventRepository();
+
+    repository.record(createChangeEventFixture({ id: "evt-500" }));
+
+    expect(repository.getById("evt-missing")).toBeNull();
+  });
+
+  it("returns immutable copies without mutating stored payload", () => {
+    const repository = new InMemoryChangeEventRepository();
+    repository.record(createChangeEventFixture({ id: "evt-600" }));
+
+    const detail = repository.getById("evt-600");
+    if (!detail) {
+      throw new Error("expected event fixture");
+    }
+
+    const mutableDetail = detail as unknown as {
+      diff: { reasons: string[] };
+      evidence: { artifacts: { hash: string }[] };
+    };
+    mutableDetail.diff.reasons[0] = "tampered";
+    mutableDetail.evidence.artifacts[0].hash = "sha256:tampered";
+
+    const reloaded = repository.getById("evt-600");
+    expect(reloaded?.diff.reasons[0]).toBe("text.updated");
+    expect(reloaded?.evidence.artifacts[0].hash).toBe("sha256:abc123");
+  });
 });
