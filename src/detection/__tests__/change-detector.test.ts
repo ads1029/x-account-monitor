@@ -2,10 +2,41 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildCanonicalSnapshot,
+  type SnapshotInput,
   fingerprintCanonicalSnapshot,
 } from "../canonicalSnapshot.js";
 import { InMemoryDetectionBaselineRepository } from "../baselineRepository.js";
 import { detectMeaningfulChange } from "../changeDetector.js";
+
+function createBaselineSnapshot(): SnapshotInput {
+  return {
+    handle: "example_user",
+    posts: [
+      {
+        stableId: "tweet-1",
+        text: "first post",
+        media: [
+          {
+            kind: "image",
+            src: "https://cdn.example.com/photo-1.jpg",
+          },
+        ],
+      },
+      {
+        stableId: "tweet-2",
+        text: "video update",
+        media: [
+          {
+            kind: "video",
+            src: "https://video.example.com/clip-1.mp4",
+            posterSrc: "https://video.example.com/clip-1.jpg",
+            durationSeconds: 12,
+          },
+        ],
+      },
+    ],
+  };
+}
 
 describe("canonical snapshot", () => {
   it("canonical fingerprint stays stable", () => {
@@ -157,5 +188,228 @@ describe("meaningful change detector", () => {
 
     const baselineAfterInvalid = baselineRepository.getBaselineForTarget(targetId);
     expect(baselineAfterInvalid?.capturedAt).toBe("2026-02-24T00:00:00.000Z");
+  });
+
+  it("detects text-only deltas", () => {
+    const baselineRepository = new InMemoryDetectionBaselineRepository();
+    const targetId = 7;
+
+    detectMeaningfulChange({
+      targetId,
+      baselineRepository,
+      snapshot: createBaselineSnapshot(),
+      capturedAt: "2026-02-24T00:00:00.000Z",
+    });
+
+    const result = detectMeaningfulChange({
+      targetId,
+      baselineRepository,
+      snapshot: {
+        ...createBaselineSnapshot(),
+        posts: [
+          {
+            stableId: "tweet-1",
+            text: "first post edited",
+            media: [
+              {
+                kind: "image",
+                src: "https://cdn.example.com/photo-1.jpg?utm=123",
+              },
+            ],
+          },
+          createBaselineSnapshot().posts[1],
+        ],
+      },
+      capturedAt: "2026-02-24T00:01:00.000Z",
+    });
+
+    expect(result.didChange).toBe(true);
+    expect(result.reason).toBe("meaningful-delta");
+    expect(result.modalities.text.changed).toBe(true);
+    expect(result.modalities.image.changed).toBe(false);
+    expect(result.modalities.video.changed).toBe(false);
+  });
+
+  it("detects image-only deltas", () => {
+    const baselineRepository = new InMemoryDetectionBaselineRepository();
+    const targetId = 8;
+
+    detectMeaningfulChange({
+      targetId,
+      baselineRepository,
+      snapshot: createBaselineSnapshot(),
+      capturedAt: "2026-02-24T00:00:00.000Z",
+    });
+
+    const result = detectMeaningfulChange({
+      targetId,
+      baselineRepository,
+      snapshot: {
+        ...createBaselineSnapshot(),
+        posts: [
+          {
+            stableId: "tweet-1",
+            text: "first post",
+            media: [
+              {
+                kind: "image",
+                src: "https://cdn.example.com/photo-2.jpg",
+              },
+            ],
+          },
+          createBaselineSnapshot().posts[1],
+        ],
+      },
+      capturedAt: "2026-02-24T00:01:00.000Z",
+    });
+
+    expect(result.didChange).toBe(true);
+    expect(result.modalities.text.changed).toBe(false);
+    expect(result.modalities.image.changed).toBe(true);
+    expect(result.modalities.video.changed).toBe(false);
+  });
+
+  it("detects video-only deltas", () => {
+    const baselineRepository = new InMemoryDetectionBaselineRepository();
+    const targetId = 9;
+
+    detectMeaningfulChange({
+      targetId,
+      baselineRepository,
+      snapshot: createBaselineSnapshot(),
+      capturedAt: "2026-02-24T00:00:00.000Z",
+    });
+
+    const result = detectMeaningfulChange({
+      targetId,
+      baselineRepository,
+      snapshot: {
+        ...createBaselineSnapshot(),
+        posts: [
+          createBaselineSnapshot().posts[0],
+          {
+            stableId: "tweet-2",
+            text: "video update",
+            media: [
+              {
+                kind: "video",
+                src: "https://video.example.com/clip-2.mp4",
+                posterSrc: "https://video.example.com/clip-2.jpg",
+                durationSeconds: 12,
+              },
+            ],
+          },
+        ],
+      },
+      capturedAt: "2026-02-24T00:01:00.000Z",
+    });
+
+    expect(result.didChange).toBe(true);
+    expect(result.modalities.text.changed).toBe(false);
+    expect(result.modalities.image.changed).toBe(false);
+    expect(result.modalities.video.changed).toBe(true);
+  });
+
+  it("detects mixed-modality updates", () => {
+    const baselineRepository = new InMemoryDetectionBaselineRepository();
+    const targetId = 10;
+
+    detectMeaningfulChange({
+      targetId,
+      baselineRepository,
+      snapshot: createBaselineSnapshot(),
+      capturedAt: "2026-02-24T00:00:00.000Z",
+    });
+
+    const result = detectMeaningfulChange({
+      targetId,
+      baselineRepository,
+      snapshot: {
+        ...createBaselineSnapshot(),
+        posts: [
+          {
+            stableId: "tweet-1",
+            text: "first post rewritten",
+            media: [
+              {
+                kind: "image",
+                src: "https://cdn.example.com/photo-2.jpg",
+              },
+            ],
+          },
+          {
+            stableId: "tweet-2",
+            text: "video update",
+            media: [
+              {
+                kind: "video",
+                src: "https://video.example.com/clip-2.mp4",
+                posterSrc: "https://video.example.com/clip-2.jpg",
+                durationSeconds: 15,
+              },
+            ],
+          },
+        ],
+      },
+      capturedAt: "2026-02-24T00:01:00.000Z",
+    });
+
+    expect(result.didChange).toBe(true);
+    expect(result.modalities.text.changed).toBe(true);
+    expect(result.modalities.image.changed).toBe(true);
+    expect(result.modalities.video.changed).toBe(true);
+  });
+
+  it("ignores volatile fields when content is unchanged", () => {
+    const baselineRepository = new InMemoryDetectionBaselineRepository();
+    const targetId = 11;
+
+    detectMeaningfulChange({
+      targetId,
+      baselineRepository,
+      snapshot: createBaselineSnapshot(),
+      capturedAt: "2026-02-24T00:00:00.000Z",
+    });
+
+    const result = detectMeaningfulChange({
+      targetId,
+      baselineRepository,
+      snapshot: {
+        handle: "@EXAMPLE_USER",
+        posts: [
+          {
+            stableId: "tweet-2",
+            text: "   video update  ",
+            media: [
+              {
+                kind: "video",
+                src: "https://video.example.com/clip-1.mp4?cache=999",
+                posterSrc: "https://video.example.com/clip-1.jpg?cache=999",
+                durationSeconds: 12,
+              },
+            ],
+          },
+          {
+            stableId: "tweet-1",
+            text: " first post ",
+            media: [
+              {
+                kind: "image",
+                src: "https://cdn.example.com/photo-1.jpg?ts=1234",
+              },
+            ],
+          },
+        ],
+      },
+      capturedAt: "2026-02-24T00:01:00.000Z",
+    });
+
+    expect(result.didChange).toBe(false);
+    expect(result.reason).toBe("no-meaningful-delta");
+    expect(result.modalities).toEqual({
+      text: { changed: false, reasons: [] },
+      image: { changed: false, reasons: [] },
+      video: { changed: false, reasons: [] },
+    });
   });
 });
