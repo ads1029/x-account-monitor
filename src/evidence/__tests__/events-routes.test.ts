@@ -28,6 +28,9 @@ describe("schema-valid event responses", () => {
         "detectedAt",
         "beforeFingerprint",
         "afterFingerprint",
+        "changeTags",
+        "previousEventId",
+        "previousEventPath",
         "diff",
         "evidence",
       ],
@@ -189,17 +192,25 @@ describe("event routes", () => {
           {
             mode: "full-page-archive",
             key: "events/evt-detail/page.html",
+            relativePath: "evidence/target-42/2026-02-24/evt-detail/page.html",
             hash: "sha256-page",
             mimeType: "text/html",
           },
           {
             mode: "full-page-archive",
             key: "events/evt-detail/page.png",
+            relativePath: "evidence/target-42/2026-02-24/evt-detail/page.png",
             hash: "sha256-image",
             mimeType: "image/png",
           },
         ],
+        eventFolderPath: "evidence/target-42/2026-02-24/evt-detail",
+        eventMetadataPath: "evidence/target-42/2026-02-24/evt-detail/event.json",
+        captureFailures: [],
       },
+      changeTags: ["visual", "content"],
+      previousEventId: "evt-prev",
+      previousEventPath: "evidence/target-42/2026-02-23/evt-prev",
     });
 
     changeEventRepository.record(event);
@@ -225,6 +236,9 @@ function createEvent(overrides: Partial<ChangeEvent>): ChangeEvent {
     detectedAt: overrides.detectedAt ?? "2026-02-24T00:00:00.000Z",
     beforeFingerprint: overrides.beforeFingerprint ?? "fp-before",
     afterFingerprint: overrides.afterFingerprint ?? "fp-after",
+    changeTags: overrides.changeTags ?? ["visual"],
+    previousEventId: overrides.previousEventId ?? null,
+    previousEventPath: overrides.previousEventPath ?? null,
     diff: {
       beforeFingerprint: overrides.diff?.beforeFingerprint ?? "fp-before",
       afterFingerprint: overrides.diff?.afterFingerprint ?? "fp-after",
@@ -236,14 +250,20 @@ function createEvent(overrides: Partial<ChangeEvent>): ChangeEvent {
     evidence: {
       mode: overrides.evidence?.mode ?? "screenshot",
       collectorVersion: overrides.evidence?.collectorVersion ?? "collector@1.0.0",
+      eventFolderPath: overrides.evidence?.eventFolderPath ?? "evidence/target-1/2026-02-24/evt-default",
+      eventMetadataPath:
+        overrides.evidence?.eventMetadataPath ??
+        "evidence/target-1/2026-02-24/evt-default/event.json",
       artifacts: overrides.evidence?.artifacts ?? [
         {
           mode: "screenshot",
           key: "events/evt-default.png",
+          relativePath: "evidence/target-1/2026-02-24/evt-default/screenshot.png",
           hash: "sha256-default",
           mimeType: "image/png",
         },
       ],
+      captureFailures: overrides.evidence?.captureFailures ?? [],
     },
   };
 }

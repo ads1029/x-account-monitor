@@ -37,25 +37,50 @@ const eventDiffSchema = {
 const eventEvidenceArtifactSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["mode", "key", "hash", "mimeType"],
+  required: ["mode", "key", "relativePath", "hash", "mimeType"],
   properties: {
     mode: { type: "string", enum: ["screenshot", "full-page-archive"] },
     key: { type: "string" },
+    relativePath: { type: ["string", "null"] },
     hash: { type: "string" },
     mimeType: { type: "string" },
+  },
+} as const;
+
+const captureFailureSchema = {
+  type: "object",
+  additionalProperties: false,
+  required: ["artifactType", "code", "message"],
+  properties: {
+    artifactType: { type: "string", enum: ["screenshot", "page", "event"] },
+    code: { type: "string" },
+    message: { type: "string" },
   },
 } as const;
 
 const eventEvidenceSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["mode", "collectorVersion", "artifacts"],
+  required: [
+    "mode",
+    "collectorVersion",
+    "eventFolderPath",
+    "eventMetadataPath",
+    "artifacts",
+    "captureFailures",
+  ],
   properties: {
     mode: { type: "string", enum: ["screenshot", "full-page-archive"] },
     collectorVersion: { type: "string" },
+    eventFolderPath: { type: ["string", "null"] },
+    eventMetadataPath: { type: ["string", "null"] },
     artifacts: {
       type: "array",
       items: eventEvidenceArtifactSchema,
+    },
+    captureFailures: {
+      type: "array",
+      items: captureFailureSchema,
     },
   },
 } as const;
@@ -71,6 +96,9 @@ const eventResponseSchema = {
     "detectedAt",
     "beforeFingerprint",
     "afterFingerprint",
+    "changeTags",
+    "previousEventId",
+    "previousEventPath",
     "diff",
     "evidence",
   ],
@@ -82,6 +110,12 @@ const eventResponseSchema = {
     detectedAt: { type: "string" },
     beforeFingerprint: { type: ["string", "null"] },
     afterFingerprint: { type: "string" },
+    changeTags: {
+      type: "array",
+      items: { type: "string" },
+    },
+    previousEventId: { type: ["string", "null"] },
+    previousEventPath: { type: ["string", "null"] },
     diff: eventDiffSchema,
     evidence: eventEvidenceSchema,
   },
