@@ -98,7 +98,7 @@ Plans:
 | 3. Multi-Modal Change Detection | 3/3 | Complete | 2026-02-24 |
 | 4. Evidence Timeline and Traceability | 3/3 | Complete   | 2026-02-24 |
 | 5. Change Alerts | 2/2 | Complete | 2026-02-25 |
-| 6. Local Evidence Artifact Retention | 3/3 | Complete | 2026-02-25 |
+| 6. Local Evidence Artifact Retention | 3/3 | Complete    | 2026-02-25 |
 
 ## Coverage Check
 
@@ -116,7 +116,7 @@ Plans:
   2. Event metadata captures timestamp, target/source info, change tags, artifact relative paths, and previous-event pointer for that target.
   3. Partial artifact capture failures keep successful files and record explicit failure entries instead of dropping the whole event.
   4. Timeline/detail APIs expose local artifact paths, pointer lineage, and failure notes with strict schema validation.
-**Plans:** 3 plans
+**Plans:** 3/3 plans complete
 
 Plans:
 - [x] 06-01-PLAN.md - Build local evidence contracts, atomic bundle writer, and previous-event lookup primitives.
