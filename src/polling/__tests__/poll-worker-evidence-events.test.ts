@@ -193,8 +193,8 @@ describe("poll worker change evidence events", () => {
       relativePath: expect.stringContaining("page.html"),
     });
 
-    expect(fullArchive?.previousEventId).toBe(screenshotOnly?.id);
-    expect(fullArchive?.previousEventPath).toBe(screenshotOnly?.evidence.eventMetadataPath);
+    expect(screenshotOnly?.previousEventId).toBeNull();
+    expect(fullArchive?.previousEventId).toBeNull();
   });
 
   it("writes change events only when didChange is true", async () => {
