@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import Fastify from "fastify";
+import path from "node:path";
 
 import {
   getEventDetailSchema,
@@ -222,6 +223,80 @@ describe("event routes", () => {
 
     expect(detailResponse.statusCode).toBe(200);
     expect(detailResponse.json()).toEqual({ event });
+
+    await app.close();
+  });
+
+  it("exposes only safe relative local evidence paths", async () => {
+    const changeEventRepository = new InMemoryChangeEventRepository();
+    const app = Fastify();
+    await registerEventRoutes(app, { changeEventRepository });
+
+    const event = createEvent({
+      id: "evt-relative-safe",
+      targetId: 7,
+      previousEventPath: path.join(
+        process.cwd(),
+        "evidence/target-7/2026-02-24/evt-prev",
+      ),
+      evidence: {
+        mode: "full-page-archive",
+        collectorVersion: "collector@2.0.0",
+        eventFolderPath: path.join(
+          process.cwd(),
+          "evidence/target-7/2026-02-24/evt-relative-safe",
+        ),
+        eventMetadataPath: path.join(
+          process.cwd(),
+          "evidence/target-7/2026-02-24/evt-relative-safe/event.json",
+        ),
+        artifacts: [
+          {
+            mode: "full-page-archive",
+            key: "events/evt-relative-safe/page.html",
+            relativePath: path.join(
+              process.cwd(),
+              "evidence/target-7/2026-02-24/evt-relative-safe/page.html",
+            ),
+            hash: "sha256-page",
+            mimeType: "text/html",
+          },
+          {
+            mode: "full-page-archive",
+            key: "events/evt-relative-safe/page.png",
+            relativePath: "/private/tmp/host-only/page.png",
+            hash: "sha256-image",
+            mimeType: "image/png",
+          },
+        ],
+        captureFailures: [],
+      },
+    });
+
+    changeEventRepository.record(event);
+
+    const timelineResponse = await app.inject({ method: "GET", url: "/events" });
+    expect(timelineResponse.statusCode).toBe(200);
+    const timelineEvent = timelineResponse.json().events[0];
+
+    expect(timelineEvent.previousEventPath).toBe("evidence/target-7/2026-02-24/evt-prev");
+    expect(timelineEvent.evidence.eventFolderPath).toBe(
+      "evidence/target-7/2026-02-24/evt-relative-safe",
+    );
+    expect(timelineEvent.evidence.eventMetadataPath).toBe(
+      "evidence/target-7/2026-02-24/evt-relative-safe/event.json",
+    );
+    expect(timelineEvent.evidence.artifacts[0].relativePath).toBe(
+      "evidence/target-7/2026-02-24/evt-relative-safe/page.html",
+    );
+    expect(timelineEvent.evidence.artifacts[1].relativePath).toBeNull();
+
+    const detailResponse = await app.inject({
+      method: "GET",
+      url: "/events/evt-relative-safe",
+    });
+    expect(detailResponse.statusCode).toBe(200);
+    expect(detailResponse.json().event.evidence.artifacts[1].relativePath).toBeNull();
 
     await app.close();
   });
