@@ -90,7 +90,7 @@ function createRenderedCaptureFixture(capturedAt: string) {
     capturedAt,
     html: "<main><article data-testid=\"tweet\">content</article></main>",
     screenshot: {
-      bytes: 2048,
+      data: new Uint8Array([137, 80, 78, 71]),
       mimeType: "image/png" as const,
     },
     dom: {

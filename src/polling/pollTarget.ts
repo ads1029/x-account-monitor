@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import { captureRenderedPage, type RenderedCapturePayload } from "../capture/renderedPageCapture.js";
 import { extractXPageSnapshot, type XPageSnapshot } from "../capture/xPageExtractor.js";
 import {
@@ -16,6 +18,7 @@ import {
   type EvidenceArtifactService,
 } from "../evidence/evidenceArtifactService.js";
 import type { ChangeEvent, EvidenceMode } from "../evidence/changeEvent.js";
+import type { ChangeEventRepository } from "../evidence/changeEventRepository.js";
 
 type TargetLookup = {
   getTargetById(targetId: number): {
@@ -36,6 +39,7 @@ type CreatePollTargetExecutorOptions = {
   detect?: (input: DetectMeaningfulChangeInput) => MeaningfulChangeResult;
   profileUrlForHandle?: (handleNormalized: string) => string;
   evidenceArtifactService?: EvidenceArtifactService;
+  changeEventRepository?: Pick<ChangeEventRepository, "getLatestByTargetId">;
 };
 
 const defaultProfileUrlForHandle = (handleNormalized: string) => `https://x.com/${handleNormalized}`;
@@ -101,14 +105,25 @@ function createEventKey(changeResult: MeaningfulChangeResult): string {
   return `${after.slice(0, 16)}-${stamp}`;
 }
 
-function toChangeEventCandidate(input: {
+function createEventId(candidate: Omit<ChangeEvent, "id">): string {
+  const seed = [
+    candidate.targetId.toString(),
+    candidate.detectedAt,
+    candidate.afterFingerprint,
+    candidate.beforeFingerprint ?? "none",
+  ].join(":");
+  return `evt-${createHash("sha256").update(seed).digest("hex").slice(0, 16)}`;
+}
+
+async function toChangeEventCandidate(input: {
   targetId: number;
   targetHandle: string;
   evidenceMode: EvidenceMode;
   renderedCapture: RenderedCapturePayload;
   changeResult: MeaningfulChangeResult;
   evidenceArtifactService: EvidenceArtifactService;
-}): ChangeEventCandidate | null {
+  changeEventRepository?: Pick<ChangeEventRepository, "getLatestByTargetId">;
+}): Promise<ChangeEventCandidate | null> {
   const {
     targetId,
     targetHandle,
@@ -116,6 +131,7 @@ function toChangeEventCandidate(input: {
     renderedCapture,
     changeResult,
     evidenceArtifactService,
+    changeEventRepository,
   } = input;
   if (!changeResult.didChange || !changeResult.currentFingerprint) {
     return null;
@@ -123,8 +139,9 @@ function toChangeEventCandidate(input: {
 
   const eventKey = createEventKey(changeResult);
   const changeSets = collectChangeSets(changeResult);
+  const previousEvent = changeEventRepository?.getLatestByTargetId(targetId) ?? null;
 
-  return {
+  const candidateWithoutEvidence: ChangeEventCandidate = {
     targetId,
     handleNormalized: targetHandle,
     sourceUrl: renderedCapture.finalUrl,
@@ -132,8 +149,8 @@ function toChangeEventCandidate(input: {
     beforeFingerprint: changeResult.previousFingerprint,
     afterFingerprint: changeResult.currentFingerprint,
     changeTags: collectChangeTags(changeResult),
-    previousEventId: null,
-    previousEventPath: null,
+    previousEventId: previousEvent?.id ?? null,
+    previousEventPath: previousEvent?.evidence.eventMetadataPath ?? null,
     diff: {
       beforeFingerprint: changeResult.previousFingerprint,
       afterFingerprint: changeResult.currentFingerprint,
@@ -142,12 +159,37 @@ function toChangeEventCandidate(input: {
       removed: changeSets.removed,
       updated: changeSets.updated,
     },
-    evidence: evidenceArtifactService.captureEvidenceArtifacts({
-      targetId,
-      eventKey,
-      evidenceMode,
-      capture: renderedCapture,
-    }),
+    evidence: {
+      mode: evidenceMode,
+      collectorVersion: "capture@1.2.0",
+      eventFolderPath: null,
+      eventMetadataPath: null,
+      artifacts: [],
+      captureFailures: [],
+    },
+  };
+  const candidateId = createEventId(candidateWithoutEvidence);
+  const evidence = await evidenceArtifactService.captureEvidenceArtifacts({
+    targetId,
+    eventKey,
+    evidenceMode,
+    capture: renderedCapture,
+    eventContext: {
+      id: candidateId,
+      handleNormalized: targetHandle,
+      sourceUrl: renderedCapture.finalUrl,
+      beforeFingerprint: changeResult.previousFingerprint,
+      afterFingerprint: changeResult.currentFingerprint,
+      diff: candidateWithoutEvidence.diff,
+      changeTags: [...candidateWithoutEvidence.changeTags],
+      previousEventId: candidateWithoutEvidence.previousEventId,
+      previousEventPath: candidateWithoutEvidence.previousEventPath,
+    },
+  });
+
+  return {
+    ...candidateWithoutEvidence,
+    evidence,
   };
 }
 
@@ -186,13 +228,14 @@ export function createPollTargetExecutor(options: CreatePollTargetExecutorOption
       },
     });
 
-    const changeEventCandidate = toChangeEventCandidate({
+    const changeEventCandidate = await toChangeEventCandidate({
       targetId,
       targetHandle: target.handleNormalized,
       evidenceMode: target.evidenceMode ?? "screenshot",
       renderedCapture,
       changeResult,
       evidenceArtifactService,
+      changeEventRepository: options.changeEventRepository,
     });
 
     return {

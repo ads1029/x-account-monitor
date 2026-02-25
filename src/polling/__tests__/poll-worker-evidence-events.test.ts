@@ -1,4 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mkdtemp, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type WorkerProcessor = (job: {
   data: { targetId: number };
@@ -26,8 +30,17 @@ vi.mock("bullmq", () => {
 });
 
 import { InMemoryChangeEventRepository } from "../../evidence/changeEventRepository.js";
+import { createEvidenceArtifactService } from "../../evidence/evidenceArtifactService.js";
 import { createPollTargetExecutor } from "../pollTarget.js";
 import { createPollWorker } from "../pollWorker.js";
+
+const tempRoots: string[] = [];
+
+async function createTempRoot(): Promise<string> {
+  const root = await mkdtemp(path.join(os.tmpdir(), "x-monitor-worker-evidence-"));
+  tempRoots.push(root);
+  return root;
+}
 
 function createCaptureFixture(detectedAt: string) {
   return {
@@ -75,6 +88,7 @@ describe("poll worker change evidence events", () => {
   });
 
   it("includes screenshot and archive metadata by mode", async () => {
+    const rootDir = await createTempRoot();
     const changeEventRepository = new InMemoryChangeEventRepository();
     const detect = vi.fn(() => ({
       didChange: true,
@@ -109,6 +123,10 @@ describe("poll worker change evidence events", () => {
         .mockReturnValueOnce(createSnapshotFixture("2026-02-24T09:00:00.000Z"))
         .mockReturnValueOnce(createSnapshotFixture("2026-02-24T09:01:00.000Z")),
       detect,
+      evidenceArtifactService: createEvidenceArtifactService({
+        rootDir: path.join(rootDir, "evidence"),
+      }),
+      changeEventRepository,
     });
 
     createPollWorker({
@@ -141,12 +159,21 @@ describe("poll worker change evidence events", () => {
     const fullArchive = timeline.find((event) => event.targetId === 2);
 
     expect(screenshotOnly?.evidence.mode).toBe("screenshot");
-    expect(screenshotOnly?.evidence.artifacts).toHaveLength(1);
+    expect(screenshotOnly?.evidence.eventFolderPath).toContain("evidence/target-1-example-1");
+    expect(screenshotOnly?.evidence.artifacts).toHaveLength(2);
     expect(screenshotOnly?.evidence.artifacts[0]).toMatchObject({
       mode: "screenshot",
       mimeType: "image/png",
       key: expect.stringContaining("screenshot.png"),
       hash: expect.stringMatching(/^sha256:/),
+      relativePath: expect.stringContaining("screenshot.png"),
+    });
+    expect(screenshotOnly?.evidence.artifacts[1]).toMatchObject({
+      mode: "screenshot",
+      mimeType: "text/html",
+      key: expect.stringContaining("page.html"),
+      hash: expect.stringMatching(/^sha256:/),
+      relativePath: expect.stringContaining("page.html"),
     });
 
     expect(fullArchive?.evidence.mode).toBe("full-page-archive");
@@ -156,13 +183,18 @@ describe("poll worker change evidence events", () => {
       mimeType: "image/png",
       key: expect.stringContaining("screenshot.png"),
       hash: expect.stringMatching(/^sha256:/),
+      relativePath: expect.stringContaining("screenshot.png"),
     });
     expect(fullArchive?.evidence.artifacts[1]).toMatchObject({
       mode: "full-page-archive",
       mimeType: "text/html",
       key: expect.stringContaining("page.html"),
       hash: expect.stringMatching(/^sha256:/),
+      relativePath: expect.stringContaining("page.html"),
     });
+
+    expect(fullArchive?.previousEventId).toBe(screenshotOnly?.id);
+    expect(fullArchive?.previousEventPath).toBe(screenshotOnly?.evidence.eventMetadataPath);
   });
 
   it("writes change events only when didChange is true", async () => {
@@ -179,6 +211,9 @@ describe("poll worker change evidence events", () => {
           detectedAt: "2026-02-24T10:00:00.000Z",
           beforeFingerprint: "fp-before",
           afterFingerprint: "fp-after",
+          changeTags: ["content", "structural"],
+          previousEventId: null,
+          previousEventPath: null,
           diff: {
             beforeFingerprint: "fp-before",
             afterFingerprint: "fp-after",
@@ -190,14 +225,19 @@ describe("poll worker change evidence events", () => {
           evidence: {
             mode: "screenshot" as const,
             collectorVersion: "capture@1.2.0",
+            eventFolderPath: "evidence/target-3-example/2026-02-24/20260224T100000Z-example-event-01",
+            eventMetadataPath:
+              "evidence/target-3-example/2026-02-24/20260224T100000Z-example-event-01/20260224T100000Z-example-event.json",
             artifacts: [
               {
                 mode: "screenshot" as const,
                 key: "targets/3/events/test/screenshot.png",
+                relativePath: "20260224T100000Z-example-screenshot.png",
                 hash: "sha256:abc",
                 mimeType: "image/png",
               },
             ],
+            captureFailures: [],
           },
         },
       });
@@ -227,4 +267,13 @@ describe("poll worker change evidence events", () => {
     expect(changeEventRepository.listTimeline()).toHaveLength(1);
     expect(changeEventRepository.listTimeline()[0].targetId).toBe(3);
   });
+});
+
+afterEach(async () => {
+  while (tempRoots.length > 0) {
+    const root = tempRoots.pop();
+    if (root) {
+      await rm(root, { recursive: true, force: true });
+    }
+  }
 });
