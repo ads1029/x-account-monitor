@@ -4,23 +4,23 @@
 
 - **Project**: X Account Update Monitor
 - **Core Value**: Detect X account page changes within 3-5 minute granularity and preserve traceable evidence only when real changes occur.
-- **Current Focus**: Phase 5 execution complete; next focus is planning Phase 6 local artifact retention.
+- **Current Focus**: Phase 6 execution in progress; Plan 01 local evidence foundation completed.
 
 ## Current Position
 
 - **Current Phase**: 6 - Phase
-- **Current Plan**: Phase 5 closed (next: plan/execute Phase 6)
-- **Overall Status**: Phase 5 verified passed (6/6 must-haves) and roadmap advanced.
-- **Progress**: 5/5 v1 phases complete (100%)
-- **Progress Bar**: [#####] 100% (phase plans: 13/13 complete across Phases 1-5)
+- **Current Plan**: Plan 01 completed (next: execute 06-02)
+- **Overall Status**: Phase 6 in progress after executing plan 06-01 with verification passing.
+- **Progress**: 5/6 phases complete; Phase 6 underway
+- **Progress Bar**: [#####-] 88% (phase plans: 14/16 complete across Phases 1-6)
 
 ## Performance Metrics
 
 - **v1 requirements total**: 18
 - **Requirements mapped to phases**: 18/18
-- **Roadmap phases**: 5
+- **Roadmap phases**: 6
 - **Coverage health**: Complete (no orphans, no duplicates)
-- **Latest execution**: Phase 05 complete (plans 01-02 executed, verified, and closed)
+- **Latest execution**: Phase 06 Plan 01 complete (local evidence contracts/store/repository primitives)
 
 ## Accumulated Context
 
@@ -56,6 +56,8 @@
 - [Phase 04]: Worker records change events only when didChange=true and a changeEventCandidate exists to preserve retry semantics.
 - [Phase 05]: Alert dispatch is event-driven only (persisted change event -> enqueue), never poll-success-driven.
 - [Phase 05]: Delivery dedupe key is `eventId:channel:destinationId` and is reused for queue `jobId` and delivery-ledger identity.
+- [Phase 06]: Store-level relative paths are anchored to evidence root basename for deterministic local metadata.
+- [Phase 06]: Repository latest-by-target lookup follows detectedAt+id ordering to support deterministic previous-pointer chaining.
 
 ### Roadmap Evolution
 
@@ -63,7 +65,7 @@
 
 ### TODOs
 
-- Plan `/gsd-plan-phase 6` to define local artifact retention workflows.
+- Execute `06-02-PLAN.md` to wire persisted screenshot+HTML writes into poll-target flow.
 
 ### Blockers
 
@@ -71,6 +73,6 @@
 
 ## Session Continuity
 
-- **Last session**: 2026-02-25T16:10:00Z (execute-phase)
-- **Stopped at**: Phase 5 completed with verification passed; transition intentionally skipped (`--no-transition`).
+- **Last session**: 2026-02-25T07:02:41Z (execute-phase)
+- **Stopped at**: Completed 06-01-PLAN.md.
 - **Resume file**: None

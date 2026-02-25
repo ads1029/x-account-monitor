@@ -11,6 +11,7 @@
 - [x] **Phase 3: Multi-Modal Change Detection** - Users can detect meaningful text, image, and video changes from rendered X pages.
 - [x] **Phase 4: Evidence Timeline and Traceability** - Users can review chronological change events with before/after context and evidence artifacts. (completed 2026-02-24)
 - [x] **Phase 5: Change Alerts** - Users can receive notifications only when real change events are recorded. (completed 2026-02-25)
+- [ ] **Phase 6: Local Evidence Artifact Retention** - Users can persist change-event artifacts (screenshot/HTML/metadata) locally with append-only traceability.
 
 ## Phase Details
 
@@ -97,6 +98,7 @@ Plans:
 | 3. Multi-Modal Change Detection | 3/3 | Complete | 2026-02-24 |
 | 4. Evidence Timeline and Traceability | 3/3 | Complete   | 2026-02-24 |
 | 5. Change Alerts | 2/2 | Complete | 2026-02-25 |
+| 6. Local Evidence Artifact Retention | 1/3 | In Progress | - |
 
 ## Coverage Check
 
@@ -106,9 +108,17 @@ Plans:
 
 ### Phase 6: 增加一个 Phase 来把记录下来的图片变化或其他页面变化，储存为网页、截图或其他保存方式，并记录在本地
 
-**Goal:** [To be planned]
+**Goal:** Users can persist each detected change as a local evidence bundle (screenshot + HTML + event metadata) with append-only history and inspectable trace links.
 **Depends on:** Phase 5
-**Plans:** 1/3 plans executed
+**Requirements:** (none explicitly mapped in ROADMAP; phase delivered by goal-driven must-haves)
+**Success Criteria** (what must be TRUE):
+  1. Each detected change writes a local event bundle organized by target/date with deterministic filenames and same-minute collision suffixing.
+  2. Event metadata captures timestamp, target/source info, change tags, artifact relative paths, and previous-event pointer for that target.
+  3. Partial artifact capture failures keep successful files and record explicit failure entries instead of dropping the whole event.
+  4. Timeline/detail APIs expose local artifact paths, pointer lineage, and failure notes with strict schema validation.
+**Plans:** 3 plans
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 6 to break down)
+- [x] 06-01-PLAN.md - Build local evidence contracts, atomic bundle writer, and previous-event lookup primitives.
+- [ ] 06-02-PLAN.md - Wire full-page capture and persisted screenshot+HTML artifact writes into poll-target evidence flow.
+- [ ] 06-03-PLAN.md - Expose local evidence traceability fields through strict events timeline/detail API contracts.
