@@ -98,7 +98,7 @@ Plans:
 | 3. Multi-Modal Change Detection | 3/3 | Complete | 2026-02-24 |
 | 4. Evidence Timeline and Traceability | 3/3 | Complete   | 2026-02-24 |
 | 5. Change Alerts | 2/2 | Complete | 2026-02-25 |
-| 6. Local Evidence Artifact Retention | 1/3 | In Progress | - |
+| 6. Local Evidence Artifact Retention | 2/3 | In Progress | - |
 
 ## Coverage Check
 
@@ -121,4 +121,4 @@ Plans:
 Plans:
 - [x] 06-01-PLAN.md - Build local evidence contracts, atomic bundle writer, and previous-event lookup primitives.
 - [ ] 06-02-PLAN.md - Wire full-page capture and persisted screenshot+HTML artifact writes into poll-target evidence flow.
-- [ ] 06-03-PLAN.md - Expose local evidence traceability fields through strict events timeline/detail API contracts.
+- [x] 06-03-PLAN.md - Expose local evidence traceability fields through strict events timeline/detail API contracts.
