@@ -12,6 +12,9 @@ function createChangeEventFixture(overrides?: Partial<ChangeEvent>): ChangeEvent
     detectedAt: "2026-02-24T08:00:00.000Z",
     beforeFingerprint: "fp-before-001",
     afterFingerprint: "fp-after-001",
+    changeTags: ["content"],
+    previousEventId: null,
+    previousEventPath: null,
     diff: {
       beforeFingerprint: "fp-before-001",
       afterFingerprint: "fp-after-001",
@@ -27,10 +30,14 @@ function createChangeEventFixture(overrides?: Partial<ChangeEvent>): ChangeEvent
         {
           mode: "screenshot",
           key: "targets/7/events/evt-001/screenshot.png",
+          relativePath: "20260224T080000Z-example-screenshot.png",
           hash: "sha256:abc123",
           mimeType: "image/png",
         },
       ],
+      eventFolderPath: null,
+      eventMetadataPath: null,
+      captureFailures: [],
     },
     ...overrides,
   };
@@ -49,6 +56,9 @@ describe("change event contract", () => {
     expect(cloned.detectedAt).toBe("2026-02-24T08:00:00.000Z");
     expect(cloned.beforeFingerprint).toBe("fp-before-001");
     expect(cloned.afterFingerprint).toBe("fp-after-001");
+    expect(cloned.changeTags).toEqual(["content"]);
+    expect(cloned.previousEventId).toBeNull();
+    expect(cloned.previousEventPath).toBeNull();
     expect(cloned.diff.beforeFingerprint).toBe("fp-before-001");
     expect(cloned.diff.afterFingerprint).toBe("fp-after-001");
     expect(cloned.diff.reasons).toEqual(["text.updated"]);
@@ -58,9 +68,13 @@ describe("change event contract", () => {
     expect(cloned.evidence.artifacts[0]).toEqual({
       mode: "screenshot",
       key: "targets/7/events/evt-001/screenshot.png",
+      relativePath: "20260224T080000Z-example-screenshot.png",
       hash: "sha256:abc123",
       mimeType: "image/png",
     });
+    expect(cloned.evidence.eventFolderPath).toBeNull();
+    expect(cloned.evidence.eventMetadataPath).toBeNull();
+    expect(cloned.evidence.captureFailures).toEqual([]);
   });
 });
 
@@ -169,16 +183,22 @@ describe("in-memory change event repository", () => {
           {
             mode: "full-page-archive",
             key: "targets/88/events/evt-300/screenshot.png",
+            relativePath: "20260224T124500Z-example-screenshot.png",
             hash: "sha256:png300",
             mimeType: "image/png",
           },
           {
             mode: "full-page-archive",
             key: "targets/88/events/evt-300/page.html",
+            relativePath: "20260224T124500Z-example-page.html",
             hash: "sha256:html300",
             mimeType: "text/html",
           },
         ],
+        eventFolderPath: "evidence/target-88-example/2026-02-24/20260224T124500Z-example-event-01",
+        eventMetadataPath:
+          "evidence/target-88-example/2026-02-24/20260224T124500Z-example-event-01/20260224T124500Z-example-event.json",
+        captureFailures: [],
       },
     });
 
@@ -193,6 +213,7 @@ describe("in-memory change event repository", () => {
     expect(detail?.evidence.artifacts[1]).toEqual({
       mode: "full-page-archive",
       key: "targets/88/events/evt-300/page.html",
+      relativePath: "20260224T124500Z-example-page.html",
       hash: "sha256:html300",
       mimeType: "text/html",
     });
@@ -258,14 +279,22 @@ describe("in-memory change event repository", () => {
     }
 
     const mutableDetail = detail as unknown as {
+      changeTags: string[];
       diff: { reasons: string[] };
-      evidence: { artifacts: { hash: string }[] };
+      evidence: {
+        artifacts: { hash: string }[];
+        captureFailures: { message: string }[];
+      };
     };
+    mutableDetail.changeTags[0] = "tampered";
     mutableDetail.diff.reasons[0] = "tampered";
     mutableDetail.evidence.artifacts[0].hash = "sha256:tampered";
+    mutableDetail.evidence.captureFailures.push({ message: "tampered" });
 
     const reloaded = repository.getById("evt-600");
+    expect(reloaded?.changeTags).toEqual(["content"]);
     expect(reloaded?.diff.reasons[0]).toBe("text.updated");
     expect(reloaded?.evidence.artifacts[0].hash).toBe("sha256:abc123");
+    expect(reloaded?.evidence.captureFailures).toEqual([]);
   });
 });
