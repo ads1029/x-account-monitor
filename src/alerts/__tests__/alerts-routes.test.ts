@@ -116,6 +116,22 @@ describe("alert routes", () => {
       dedupeKey: "evt-1:webhook:dest-1",
       deliveredAt: "2026-02-25T02:00:03.000Z",
     });
+    alertDeliveryRepository.markPending({
+      dedupeKey: "evt-2:webhook:dest-1",
+      eventId: "evt-2",
+      channel: "webhook",
+      destinationId: "dest-1",
+      destinationUrl: "https://alerts.example.test/inbox",
+      attemptedAt: "2026-02-25T02:05:00.000Z",
+    });
+    alertDeliveryRepository.recordFailure({
+      dedupeKey: "evt-2:webhook:dest-1",
+      failedAt: "2026-02-25T02:05:04.000Z",
+      error: {
+        code: "WEBHOOK_HTTP_500",
+        message: "Webhook endpoint returned HTTP 500",
+      },
+    });
 
     const deliveriesResponse = await app.inject({
       method: "GET",
@@ -129,6 +145,24 @@ describe("alert routes", () => {
           eventId: "evt-1",
           status: "delivered",
           destinationId: "dest-1",
+        }),
+      ],
+    });
+
+    const failedDeliveriesResponse = await app.inject({
+      method: "GET",
+      url: "/alerts/deliveries?status=failed",
+    });
+
+    expect(failedDeliveriesResponse.statusCode).toBe(200);
+    expect(failedDeliveriesResponse.json()).toEqual({
+      deliveries: [
+        expect.objectContaining({
+          eventId: "evt-2",
+          status: "failed",
+          error: expect.objectContaining({
+            code: "WEBHOOK_HTTP_500",
+          }),
         }),
       ],
     });

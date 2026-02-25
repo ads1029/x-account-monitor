@@ -96,6 +96,9 @@ describe("poll worker alerts integration", () => {
       opts: { attempts: 3 },
     });
 
+    expect(enqueueForEvent).not.toHaveBeenCalled();
+    expect(changeEventRepository.listTimeline()).toHaveLength(0);
+
     await workerProcessor?.({
       data: { targetId: 5 },
       attemptsMade: 0,
