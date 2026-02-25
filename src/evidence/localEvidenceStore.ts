@@ -39,11 +39,6 @@ function toDateSegment(detectedAt: string): string {
   return detectedAt.slice(0, 10);
 }
 
-function toRelativeFromCwd(absolutePath: string): string {
-  const relative = path.relative(process.cwd(), absolutePath);
-  return relative.split(path.sep).join("/");
-}
-
 function extensionFor(artifactType: EvidenceArtifactType): "png" | "html" {
   return artifactType === "screenshot" ? "png" : "html";
 }
@@ -82,6 +77,12 @@ async function nextSequenceForMinute(dateDir: string, prefix: string): Promise<s
 
 export function createLocalEvidenceStore(options?: { rootDir?: string }): LocalEvidenceStore {
   const rootDir = options?.rootDir ?? path.join(process.cwd(), "evidence");
+  const rootName = path.basename(rootDir);
+
+  function toStoreRelative(absolutePath: string): string {
+    const relativeToRoot = path.relative(rootDir, absolutePath).split(path.sep).join("/");
+    return [rootName, relativeToRoot].filter(Boolean).join("/");
+  }
 
   return {
     async persistEventBundle(input) {
@@ -149,8 +150,8 @@ export function createLocalEvidenceStore(options?: { rootDir?: string }): LocalE
             ...event,
             evidence: {
               ...persistedEvidence,
-              eventFolderPath: toRelativeFromCwd(finalDir),
-              eventMetadataPath: toRelativeFromCwd(path.join(finalDir, eventFileName)),
+              eventFolderPath: toStoreRelative(finalDir),
+              eventMetadataPath: toStoreRelative(path.join(finalDir, eventFileName)),
               artifacts,
               captureFailures: [...persistedEvidence.captureFailures, ...captureFailures],
             },
@@ -182,8 +183,8 @@ export function createLocalEvidenceStore(options?: { rootDir?: string }): LocalE
         evidence: {
           ...event.evidence,
           ...persistedEvidence,
-          eventFolderPath: finalizedDir ? toRelativeFromCwd(finalizedDir) : event.evidence.eventFolderPath,
-          eventMetadataPath: metadataPath ? toRelativeFromCwd(metadataPath) : event.evidence.eventMetadataPath,
+          eventFolderPath: finalizedDir ? toStoreRelative(finalizedDir) : event.evidence.eventFolderPath,
+          eventMetadataPath: metadataPath ? toStoreRelative(metadataPath) : event.evidence.eventMetadataPath,
         },
       };
     },
