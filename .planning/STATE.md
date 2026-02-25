@@ -69,7 +69,12 @@
 
 ### TODOs
 
-- None currently.
+- Pending: 1
+- /gsd-check-todos
+
+### Pending Todos
+
+- Handle data-structure persistence + X login/challenge flow
 
 ### Blockers
 
