@@ -8,7 +8,20 @@ export type ChangeEventRepository = {
   record(event: ChangeEvent): ChangeEvent;
   listTimeline(filter?: ChangeEventTimelineFilter): ChangeEvent[];
   getById(id: string): ChangeEvent | null;
+  getLatestByTargetId(targetId: number): ChangeEvent | null;
 };
+
+function compareEvents(left: ChangeEvent, right: ChangeEvent): number {
+  const byDetectedAt = Date.parse(left.detectedAt) - Date.parse(right.detectedAt);
+  if (byDetectedAt !== 0) {
+    return byDetectedAt;
+  }
+
+  return left.id.localeCompare(right.id, "en", {
+    numeric: true,
+    sensitivity: "base",
+  });
+}
 
 function toBucketIsoMinute(detectedAt: string): string {
   const detectedAtDate = new Date(detectedAt);
@@ -24,6 +37,7 @@ export class InMemoryChangeEventRepository implements ChangeEventRepository {
   private readonly events: ChangeEvent[] = [];
   private readonly byId = new Map<string, ChangeEvent>();
   private readonly idByCandidateKey = new Map<string, string>();
+  private readonly latestByTargetId = new Map<number, ChangeEvent>();
 
   record(event: ChangeEvent): ChangeEvent {
     const existingById = this.byId.get(event.id);
@@ -46,6 +60,11 @@ export class InMemoryChangeEventRepository implements ChangeEventRepository {
     this.byId.set(event.id, persisted);
     this.idByCandidateKey.set(candidateKey, event.id);
     this.events.push(persisted);
+
+    const latest = this.latestByTargetId.get(event.targetId);
+    if (!latest || compareEvents(latest, persisted) <= 0) {
+      this.latestByTargetId.set(event.targetId, persisted);
+    }
 
     return cloneChangeEvent(persisted);
   }
@@ -75,6 +94,11 @@ export class InMemoryChangeEventRepository implements ChangeEventRepository {
 
   getById(id: string): ChangeEvent | null {
     const event = this.byId.get(id);
+    return event ? cloneChangeEvent(event) : null;
+  }
+
+  getLatestByTargetId(targetId: number): ChangeEvent | null {
+    const event = this.latestByTargetId.get(targetId);
     return event ? cloneChangeEvent(event) : null;
   }
 }

@@ -269,6 +269,93 @@ describe("in-memory change event repository", () => {
     expect(repository.getById("evt-missing")).toBeNull();
   });
 
+  it("returns latest event by target for pointer chaining", () => {
+    const repository = new InMemoryChangeEventRepository();
+
+    expect(repository.getLatestByTargetId(77)).toBeNull();
+
+    const firstEvent = createChangeEventFixture({
+      id: "evt-701",
+      targetId: 77,
+      detectedAt: "2026-02-24T13:00:00.000Z",
+      afterFingerprint: "fp-after-701",
+      diff: {
+        beforeFingerprint: "fp-before-701",
+        afterFingerprint: "fp-after-701",
+        reasons: ["text.updated"],
+        added: ["tweet-701"],
+        removed: [],
+        updated: [],
+      },
+      previousEventId: null,
+      previousEventPath: null,
+      evidence: {
+        mode: "screenshot",
+        collectorVersion: "capture@1.2.0",
+        eventFolderPath: "evidence/target-77-example/2026-02-24/20260224T130000Z-example-event-01",
+        eventMetadataPath:
+          "evidence/target-77-example/2026-02-24/20260224T130000Z-example-event-01/20260224T130000Z-example-event.json",
+        artifacts: [
+          {
+            mode: "screenshot",
+            key: "targets/77/events/evt-701/screenshot.png",
+            relativePath: "20260224T130000Z-example-screenshot.png",
+            hash: "sha256:701",
+            mimeType: "image/png",
+          },
+        ],
+        captureFailures: [],
+      },
+    });
+
+    const persistedFirst = repository.record(firstEvent);
+    expect(persistedFirst.previousEventId).toBeNull();
+    expect(persistedFirst.previousEventPath).toBeNull();
+
+    const secondEvent = createChangeEventFixture({
+      id: "evt-702",
+      targetId: 77,
+      detectedAt: "2026-02-24T13:05:00.000Z",
+      afterFingerprint: "fp-after-702",
+      diff: {
+        beforeFingerprint: "fp-before-702",
+        afterFingerprint: "fp-after-702",
+        reasons: ["image.updated"],
+        added: [],
+        removed: [],
+        updated: ["tweet-702"],
+      },
+      previousEventId: persistedFirst.id,
+      previousEventPath: persistedFirst.evidence.eventMetadataPath,
+      evidence: {
+        mode: "screenshot",
+        collectorVersion: "capture@1.2.0",
+        eventFolderPath: "evidence/target-77-example/2026-02-24/20260224T130500Z-example-event-01",
+        eventMetadataPath:
+          "evidence/target-77-example/2026-02-24/20260224T130500Z-example-event-01/20260224T130500Z-example-event.json",
+        artifacts: [
+          {
+            mode: "screenshot",
+            key: "targets/77/events/evt-702/screenshot.png",
+            relativePath: "20260224T130500Z-example-screenshot.png",
+            hash: "sha256:702",
+            mimeType: "image/png",
+          },
+        ],
+        captureFailures: [],
+      },
+    });
+
+    repository.record(secondEvent);
+    const latest = repository.getLatestByTargetId(77);
+
+    expect(latest?.id).toBe("evt-702");
+    expect(latest?.previousEventId).toBe("evt-701");
+    expect(latest?.previousEventPath).toBe(
+      "evidence/target-77-example/2026-02-24/20260224T130000Z-example-event-01/20260224T130000Z-example-event.json",
+    );
+  });
+
   it("returns immutable copies without mutating stored payload", () => {
     const repository = new InMemoryChangeEventRepository();
     repository.record(createChangeEventFixture({ id: "evt-600" }));
