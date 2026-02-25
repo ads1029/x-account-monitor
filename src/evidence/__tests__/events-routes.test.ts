@@ -300,6 +300,57 @@ describe("event routes", () => {
 
     await app.close();
   });
+
+  it("preserves previous-event pointer and capture failures in timeline and detail", async () => {
+    const changeEventRepository = new InMemoryChangeEventRepository();
+    const app = Fastify();
+    await registerEventRoutes(app, { changeEventRepository });
+
+    const event = createEvent({
+      id: "evt-partial-capture",
+      targetId: 18,
+      previousEventId: "evt-partial-capture-prev",
+      previousEventPath: "evidence/target-18/2026-02-24/evt-partial-capture-prev",
+      changeTags: ["visual", "content"],
+      evidence: {
+        mode: "full-page-archive",
+        collectorVersion: "capture@1.2.0",
+        eventFolderPath: "evidence/target-18/2026-02-24/evt-partial-capture",
+        eventMetadataPath: "evidence/target-18/2026-02-24/evt-partial-capture/event.json",
+        artifacts: [
+          {
+            mode: "full-page-archive",
+            key: "targets/18/events/evt-partial-capture/screenshot.png",
+            relativePath: "evidence/target-18/2026-02-24/evt-partial-capture/screenshot.png",
+            hash: "sha256:artifact-1",
+            mimeType: "image/png",
+          },
+        ],
+        captureFailures: [
+          {
+            artifactType: "page",
+            code: "WRITE_FAILED",
+            message: "Disk full while writing HTML snapshot",
+          },
+        ],
+      },
+    });
+
+    changeEventRepository.record(event);
+
+    const timelineResponse = await app.inject({ method: "GET", url: "/events" });
+    expect(timelineResponse.statusCode).toBe(200);
+    expect(timelineResponse.json()).toEqual({ events: [event] });
+
+    const detailResponse = await app.inject({
+      method: "GET",
+      url: "/events/evt-partial-capture",
+    });
+    expect(detailResponse.statusCode).toBe(200);
+    expect(detailResponse.json()).toEqual({ event });
+
+    await app.close();
+  });
 });
 
 function createEvent(overrides: Partial<ChangeEvent>): ChangeEvent {
