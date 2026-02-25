@@ -4,15 +4,15 @@
 
 - **Project**: X Account Update Monitor
 - **Core Value**: Detect X account page changes within 3-5 minute granularity and preserve traceable evidence only when real changes occur.
-- **Current Focus**: Phase 5 planning for change-alert dispatch over verified change events.
+- **Current Focus**: Phase 5 execution complete; next focus is planning Phase 6 local artifact retention.
 
 ## Current Position
 
-- **Current Phase**: 5 - Change Alerts
-- **Current Plan**: Not started (next: 05-01-PLAN.md)
-- **Overall Status**: Ready to plan Phase 5 after Phase 4 verification passed (9/9 must-haves)
-- **Progress**: 4/5 phases complete (80%)
-- **Progress Bar**: [####-] 80% (phase plans: 11/11 complete across Phases 1-4)
+- **Current Phase**: 6 - Phase
+- **Current Plan**: Phase 5 closed (next: plan/execute Phase 6)
+- **Overall Status**: Phase 5 verified passed (6/6 must-haves) and roadmap advanced.
+- **Progress**: 5/5 v1 phases complete (100%)
+- **Progress Bar**: [#####] 100% (phase plans: 13/13 complete across Phases 1-5)
 
 ## Performance Metrics
 
@@ -20,7 +20,7 @@
 - **Requirements mapped to phases**: 18/18
 - **Roadmap phases**: 5
 - **Coverage health**: Complete (no orphans, no duplicates)
-- **Latest execution**: Phase 04 complete (plans 01-03 executed, verified, and closed)
+- **Latest execution**: Phase 05 complete (plans 01-02 executed, verified, and closed)
 
 ## Accumulated Context
 
@@ -54,6 +54,8 @@
 - [Phase 04]: Timeline API supports optional targetId filtering while retaining deterministic newest-first + id tie-break ordering.
 - [Phase 04]: Default target evidence mode to screenshot at repository boundary for backward compatibility.
 - [Phase 04]: Worker records change events only when didChange=true and a changeEventCandidate exists to preserve retry semantics.
+- [Phase 05]: Alert dispatch is event-driven only (persisted change event -> enqueue), never poll-success-driven.
+- [Phase 05]: Delivery dedupe key is `eventId:channel:destinationId` and is reused for queue `jobId` and delivery-ledger identity.
 
 ### Roadmap Evolution
 
@@ -61,7 +63,7 @@
 
 ### TODOs
 
-- Run `/gsd-plan-phase 5` to break down alert dispatch and delivery ledger work.
+- Plan `/gsd-plan-phase 6` to define local artifact retention workflows.
 
 ### Blockers
 
@@ -69,6 +71,6 @@
 
 ## Session Continuity
 
-- **Last session**: 2026-02-24T12:54:27Z (phase transition)
-- **Stopped at**: Phase 4 complete, ready to plan Phase 5
+- **Last session**: 2026-02-25T16:10:00Z (execute-phase)
+- **Stopped at**: Phase 5 completed with verification passed; transition intentionally skipped (`--no-transition`).
 - **Resume file**: None

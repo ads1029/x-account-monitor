@@ -10,7 +10,7 @@
 - [x] **Phase 2: Reliable Polling Visibility** - Users can run continuous 3-5 minute monitoring and see successful/failed check status.
 - [x] **Phase 3: Multi-Modal Change Detection** - Users can detect meaningful text, image, and video changes from rendered X pages.
 - [x] **Phase 4: Evidence Timeline and Traceability** - Users can review chronological change events with before/after context and evidence artifacts. (completed 2026-02-24)
-- [ ] **Phase 5: Change Alerts** - Users can receive notifications only when real change events are recorded.
+- [x] **Phase 5: Change Alerts** - Users can receive notifications only when real change events are recorded. (completed 2026-02-25)
 
 ## Phase Details
 
@@ -85,8 +85,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 05-01-PLAN.md - Build idempotent webhook alert dispatch primitives and delivery ledger.
-- [ ] 05-02-PLAN.md - Wire change-event-gated dispatch into worker flow and expose alert APIs.
+- [x] 05-01-PLAN.md - Build idempotent webhook alert dispatch primitives and delivery ledger.
+- [x] 05-02-PLAN.md - Wire change-event-gated dispatch into worker flow and expose alert APIs.
 
 ## Progress Table
 
@@ -96,7 +96,7 @@ Plans:
 | 2. Reliable Polling Visibility | 3/3 | Complete | 2026-02-24 |
 | 3. Multi-Modal Change Detection | 3/3 | Complete | 2026-02-24 |
 | 4. Evidence Timeline and Traceability | 3/3 | Complete   | 2026-02-24 |
-| 5. Change Alerts | 0/2 | Not started | - |
+| 5. Change Alerts | 2/2 | Complete | 2026-02-25 |
 
 ## Coverage Check
 

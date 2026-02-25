@@ -37,8 +37,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Alerts
 
-- [ ] **ALRT-01**: User can receive an alert (email or webhook) when a change event is recorded
-- [ ] **ALRT-02**: User can receive no alert when polling result indicates no change
+- [x] **ALRT-01**: User can receive an alert (email or webhook) when a change event is recorded
+- [x] **ALRT-02**: User can receive no alert when polling result indicates no change
 
 ## v2 Requirements
 
@@ -92,8 +92,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | EVID-03 | Phase 4 | Complete |
 | EVID-04 | Phase 4 | Complete |
 | EVID-05 | Phase 4 | Complete |
-| ALRT-01 | Phase 5 | Pending |
-| ALRT-02 | Phase 5 | Pending |
+| ALRT-01 | Phase 5 | Complete |
+| ALRT-02 | Phase 5 | Complete |
 
 **Coverage:**
 - v1 requirements: 18 total
@@ -102,4 +102,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-02-24*
-*Last updated: 2026-02-24 after roadmap mapping*
+*Last updated: 2026-02-25 after Phase 5 completion*
