@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ChangeEvent } from "../../evidence/changeEvent.js";
 
 type WorkerProcessor = (job: {
   data: {
@@ -7,33 +8,7 @@ type WorkerProcessor = (job: {
     channel: "webhook";
     destinationId: string;
     destinationUrl: string;
-    event: {
-      id: string;
-      targetId: number;
-      handleNormalized: string;
-      sourceUrl: string;
-      detectedAt: string;
-      beforeFingerprint: string | null;
-      afterFingerprint: string;
-      diff: {
-        beforeFingerprint: string | null;
-        afterFingerprint: string;
-        reasons: string[];
-        added: string[];
-        removed: string[];
-        updated: string[];
-      };
-      evidence: {
-        mode: "screenshot";
-        collectorVersion: string;
-        artifacts: {
-          mode: "screenshot";
-          key: string;
-          hash: string;
-          mimeType: string;
-        }[];
-      };
-    };
+    event: ChangeEvent;
   };
   attemptsMade: number;
   opts: { attempts?: number };
@@ -72,7 +47,6 @@ import { createAlertDispatcher } from "../alertDispatcher.js";
 import { AlertDeliveryRepository } from "../alertDeliveryRepository.js";
 import { createAlertWorker } from "../alertWorker.js";
 import { AlertSubscriptionRepository } from "../alertSubscriptionRepository.js";
-import type { ChangeEvent } from "../../evidence/changeEvent.js";
 
 function createEvent(id: string): ChangeEvent {
   return {
@@ -263,6 +237,96 @@ describe("alert repositories", () => {
       attemptsMade: 2,
       status: "delivered",
       error: null,
+    });
+  });
+
+  it("suppresses duplicate event dispatch by deterministic jobId", async () => {
+    const subscriptions = new AlertSubscriptionRepository();
+    const event = createEvent("evt-3");
+    const acceptedJobIds = new Set<string>();
+    const acceptedPayloads: unknown[] = [];
+
+    subscriptions.createSubscription({
+      channel: "webhook",
+      destination: {
+        url: "https://example.test/hooks/a",
+      },
+    });
+
+    const dispatcher = createAlertDispatcher({
+      alertSubscriptionRepository: subscriptions,
+      alertQueue: {
+        add: vi.fn(async (_name, data, options?: { jobId?: string }) => {
+          const jobId = options?.jobId;
+          if (jobId && !acceptedJobIds.has(jobId)) {
+            acceptedJobIds.add(jobId);
+            acceptedPayloads.push(data);
+          }
+        }),
+      },
+    });
+
+    await dispatcher.enqueueForEvent(event);
+    await dispatcher.enqueueForEvent(event);
+
+    expect(acceptedJobIds.size).toBe(1);
+    expect(acceptedPayloads).toHaveLength(1);
+  });
+
+  it("records terminal failed state with last error details after retries exhaust", async () => {
+    const deliveries = new AlertDeliveryRepository();
+    const webhookChannel = {
+      deliver: vi.fn().mockRejectedValue({
+        code: "WEBHOOK_TIMEOUT",
+        message: "Webhook delivery timed out",
+      }),
+    };
+
+    createAlertWorker({
+      connection: { host: "redis" },
+      alertDeliveryRepository: deliveries,
+      webhookChannel,
+      now: () => new Date("2026-02-25T00:20:00.000Z"),
+    });
+
+    const jobData = {
+      eventId: "evt-4",
+      dedupeKey: "evt-4:webhook:dest-1",
+      channel: "webhook" as const,
+      destinationId: "dest-1",
+      destinationUrl: "https://example.test/hooks/target",
+      event: createEvent("evt-4"),
+    };
+
+    await expect(
+      workerProcessor?.({
+        data: jobData,
+        attemptsMade: 0,
+        opts: { attempts: 3 },
+      }),
+    ).rejects.toMatchObject({ code: "WEBHOOK_TIMEOUT" });
+
+    await expect(
+      workerProcessor?.({
+        data: jobData,
+        attemptsMade: 1,
+        opts: { attempts: 3 },
+      }),
+    ).rejects.toMatchObject({ code: "WEBHOOK_TIMEOUT" });
+
+    await workerProcessor?.({
+      data: jobData,
+      attemptsMade: 2,
+      opts: { attempts: 3 },
+    });
+
+    expect(deliveries.getByDedupeKey("evt-4:webhook:dest-1")).toMatchObject({
+      attemptsMade: 3,
+      status: "failed",
+      error: {
+        code: "WEBHOOK_TIMEOUT",
+        message: "Webhook delivery timed out",
+      },
     });
   });
 });
