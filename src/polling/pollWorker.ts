@@ -6,6 +6,7 @@ import { PollRunRepository } from "./pollRunRepository.js";
 import { isTransientFailure } from "./transientFailure.js";
 import type { ChangeEventRepository } from "../evidence/changeEventRepository.js";
 import type { ChangeEvent } from "../evidence/changeEvent.js";
+import type { AlertDispatcher } from "../alerts/alertDispatcher.js";
 
 export type PollTargetResult = {
   didChange: boolean;
@@ -22,6 +23,7 @@ type CreatePollWorkerOptions = {
   pollRunRepository: PollRunRepository;
   pollTarget: PollTargetExecutor;
   changeEventRepository?: ChangeEventRepository;
+  alertDispatcher?: Pick<AlertDispatcher, "enqueueForEvent">;
   now?: () => Date;
 };
 
@@ -111,10 +113,14 @@ export function createPollWorker(options: CreatePollWorkerOptions): Worker<Polli
         });
 
         if (result.didChange && result.changeEventCandidate && options.changeEventRepository) {
-          options.changeEventRepository.record({
+          const recordedEvent = options.changeEventRepository.record({
             id: createEventId(result.changeEventCandidate),
             ...result.changeEventCandidate,
           });
+
+          if (options.alertDispatcher) {
+            await options.alertDispatcher.enqueueForEvent(recordedEvent);
+          }
         }
       } catch (error) {
         const attemptsMade = getCurrentAttempt(job);
