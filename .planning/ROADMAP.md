@@ -11,7 +11,7 @@
 - [x] **Phase 3: Multi-Modal Change Detection** - Users can detect meaningful text, image, and video changes from rendered X pages.
 - [x] **Phase 4: Evidence Timeline and Traceability** - Users can review chronological change events with before/after context and evidence artifacts. (completed 2026-02-24)
 - [x] **Phase 5: Change Alerts** - Users can receive notifications only when real change events are recorded. (completed 2026-02-25)
-- [ ] **Phase 6: Local Evidence Artifact Retention** - Users can persist change-event artifacts (screenshot/HTML/metadata) locally with append-only traceability.
+- [x] **Phase 6: Local Evidence Artifact Retention** - Users can persist change-event artifacts (screenshot/HTML/metadata) locally with append-only traceability. (completed 2026-02-25)
 
 ## Phase Details
 
@@ -98,7 +98,7 @@ Plans:
 | 3. Multi-Modal Change Detection | 3/3 | Complete | 2026-02-24 |
 | 4. Evidence Timeline and Traceability | 3/3 | Complete   | 2026-02-24 |
 | 5. Change Alerts | 2/2 | Complete | 2026-02-25 |
-| 6. Local Evidence Artifact Retention | 2/3 | In Progress | - |
+| 6. Local Evidence Artifact Retention | 3/3 | Complete | 2026-02-25 |
 
 ## Coverage Check
 
@@ -120,5 +120,5 @@ Plans:
 
 Plans:
 - [x] 06-01-PLAN.md - Build local evidence contracts, atomic bundle writer, and previous-event lookup primitives.
-- [ ] 06-02-PLAN.md - Wire full-page capture and persisted screenshot+HTML artifact writes into poll-target evidence flow.
+- [x] 06-02-PLAN.md - Wire full-page capture and persisted screenshot+HTML artifact writes into poll-target evidence flow.
 - [x] 06-03-PLAN.md - Expose local evidence traceability fields through strict events timeline/detail API contracts.
