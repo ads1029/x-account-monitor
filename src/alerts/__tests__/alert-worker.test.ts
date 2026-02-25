@@ -1,9 +1,119 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
+type WorkerProcessor = (job: {
+  data: {
+    eventId: string;
+    dedupeKey: string;
+    channel: "webhook";
+    destinationId: string;
+    destinationUrl: string;
+    event: {
+      id: string;
+      targetId: number;
+      handleNormalized: string;
+      sourceUrl: string;
+      detectedAt: string;
+      beforeFingerprint: string | null;
+      afterFingerprint: string;
+      diff: {
+        beforeFingerprint: string | null;
+        afterFingerprint: string;
+        reasons: string[];
+        added: string[];
+        removed: string[];
+        updated: string[];
+      };
+      evidence: {
+        mode: "screenshot";
+        collectorVersion: string;
+        artifacts: {
+          mode: "screenshot";
+          key: string;
+          hash: string;
+          mimeType: string;
+        }[];
+      };
+    };
+  };
+  attemptsMade: number;
+  opts: { attempts?: number };
+}) => Promise<void>;
+
+const queueCtor = vi.fn();
+const queueAdd = vi.fn<
+  (name: string, data: any, options?: any) => Promise<unknown>
+>(async () => undefined);
+const workerCtor = vi.fn();
+let workerProcessor: WorkerProcessor | null = null;
+
+vi.mock("bullmq", () => {
+  class Queue {
+    add = queueAdd;
+
+    constructor(name: string, options: unknown) {
+      queueCtor(name, options);
+    }
+  }
+
+  class Worker {
+    constructor(name: string, processor: WorkerProcessor, options: unknown) {
+      workerCtor(name, options);
+      workerProcessor = processor;
+    }
+  }
+
+  return {
+    Queue,
+    Worker,
+  };
+});
+
+import { createAlertDispatcher } from "../alertDispatcher.js";
 import { AlertDeliveryRepository } from "../alertDeliveryRepository.js";
+import { createAlertWorker } from "../alertWorker.js";
 import { AlertSubscriptionRepository } from "../alertSubscriptionRepository.js";
+import type { ChangeEvent } from "../../evidence/changeEvent.js";
+
+function createEvent(id: string): ChangeEvent {
+  return {
+    id,
+    targetId: 7,
+    handleNormalized: "example",
+    sourceUrl: "https://x.com/example",
+    detectedAt: "2026-02-25T00:00:00.000Z",
+    beforeFingerprint: "fp-before",
+    afterFingerprint: "fp-after",
+    diff: {
+      beforeFingerprint: "fp-before",
+      afterFingerprint: "fp-after",
+      reasons: ["text.updated"],
+      added: [],
+      removed: [],
+      updated: ["tweet-1"],
+    },
+    evidence: {
+      mode: "screenshot",
+      collectorVersion: "capture@1.0.0",
+      artifacts: [
+        {
+          mode: "screenshot",
+          key: "targets/7/events/evt-1/screenshot.png",
+          hash: "sha256:abc",
+          mimeType: "image/png",
+        },
+      ],
+    },
+  };
+}
 
 describe("alert repositories", () => {
+  beforeEach(() => {
+    queueCtor.mockReset();
+    queueAdd.mockReset();
+    workerCtor.mockReset();
+    workerProcessor = null;
+  });
+
   it("persists delivery attempt ledger and dedupe keys", () => {
     const subscriptions = new AlertSubscriptionRepository();
     const deliveries = new AlertDeliveryRepository();
@@ -65,5 +175,94 @@ describe("alert repositories", () => {
 
     const secondRead = subscriptions.getSubscriptionById(subscription.id);
     expect(secondRead?.destination.url).toBe("https://example.test/hooks/target");
+  });
+
+  it("delivers webhook alerts with retry-aware status transitions", async () => {
+    const subscriptions = new AlertSubscriptionRepository();
+    const deliveries = new AlertDeliveryRepository();
+    const event = createEvent("evt-2");
+
+    subscriptions.createSubscription({
+      channel: "webhook",
+      destination: {
+        url: "https://example.test/hooks/target",
+      },
+    });
+
+    const dispatcher = createAlertDispatcher({
+      alertSubscriptionRepository: subscriptions,
+      alertQueue: {
+        add: queueAdd,
+      },
+    });
+
+    await dispatcher.enqueueForEvent(event);
+
+    expect(queueAdd).toHaveBeenCalledWith(
+      "deliver-alert",
+      expect.objectContaining({
+        eventId: "evt-2",
+        destinationId: "dest-1",
+        dedupeKey: "evt-2:webhook:dest-1",
+      }),
+      expect.objectContaining({
+        jobId: "evt-2:webhook:dest-1",
+      }),
+    );
+
+    const webhookChannel = {
+      deliver: vi
+        .fn()
+        .mockRejectedValueOnce({
+          code: "WEBHOOK_HTTP_500",
+          message: "Webhook endpoint returned HTTP 500",
+        })
+        .mockResolvedValueOnce(undefined),
+    };
+
+    createAlertWorker({
+      connection: { host: "redis" },
+      alertDeliveryRepository: deliveries,
+      webhookChannel,
+      now: () => new Date("2026-02-25T00:10:00.000Z"),
+    });
+
+    expect(workerCtor).toHaveBeenCalledWith(
+      "change-alerts",
+      expect.objectContaining({ connection: { host: "redis" } }),
+    );
+
+    const queuedJob = queueAdd.mock.calls[0]?.[1] as unknown as Parameters<
+      NonNullable<typeof workerProcessor>
+    >[0]["data"];
+    expect(queuedJob).toBeDefined();
+
+    await expect(
+      workerProcessor?.({
+        data: queuedJob,
+        attemptsMade: 0,
+        opts: { attempts: 3 },
+      }),
+    ).rejects.toMatchObject({ code: "WEBHOOK_HTTP_500" });
+
+    expect(deliveries.getByDedupeKey("evt-2:webhook:dest-1")).toMatchObject({
+      attemptsMade: 1,
+      status: "failed",
+      error: {
+        code: "WEBHOOK_HTTP_500",
+      },
+    });
+
+    await workerProcessor?.({
+      data: queuedJob,
+      attemptsMade: 1,
+      opts: { attempts: 3 },
+    });
+
+    expect(deliveries.getByDedupeKey("evt-2:webhook:dest-1")).toMatchObject({
+      attemptsMade: 2,
+      status: "delivered",
+      error: null,
+    });
   });
 });
