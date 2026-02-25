@@ -36,7 +36,7 @@ function createCaptureFixture(detectedAt: string) {
     capturedAt: detectedAt,
     html: "<main><article data-testid=\"tweet\">updated</article></main>",
     screenshot: {
-      bytes: 2048,
+      data: new Uint8Array([137, 80, 78, 71]),
       mimeType: "image/png" as const,
     },
     dom: {

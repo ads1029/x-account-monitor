@@ -33,6 +33,7 @@ function createArtifact(input: {
   return {
     mode: input.mode,
     key: input.key,
+    relativePath: null,
     mimeType: input.mimeType,
     hash: sha256(input.hashInput),
   };
@@ -61,7 +62,7 @@ export function createEvidenceArtifactService(options?: {
           hashInput: [
             capture.finalUrl,
             capture.capturedAt,
-            String(capture.screenshot.bytes),
+            String(capture.screenshot.data.byteLength),
             capture.html.length.toString(),
           ].join("|"),
         }),
@@ -81,7 +82,10 @@ export function createEvidenceArtifactService(options?: {
       return {
         mode: evidenceMode,
         collectorVersion,
+        eventFolderPath: null,
+        eventMetadataPath: null,
         artifacts,
+        captureFailures: [],
       };
     },
   };

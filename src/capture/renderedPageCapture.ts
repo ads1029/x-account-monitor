@@ -25,7 +25,7 @@ export type RenderedCapturePayload = {
   capturedAt: string;
   html: string;
   screenshot?: {
-    bytes: number;
+    data: Uint8Array;
     mimeType: "image/png";
   };
   dom: RenderedDomSnapshot;
@@ -184,7 +184,7 @@ export async function captureRenderedPage(profileUrl: string): Promise<RenderedC
       },
     );
 
-    const screenshot = await page.screenshot({ fullPage: false });
+    const screenshot = await page.screenshot({ fullPage: true });
 
     const payload: RenderedCapturePayload = {
       sourceUrl: profileUrl,
@@ -192,7 +192,7 @@ export async function captureRenderedPage(profileUrl: string): Promise<RenderedC
       capturedAt: new Date().toISOString(),
       html,
       screenshot: {
-        bytes: screenshot.byteLength,
+        data: screenshot,
         mimeType: "image/png",
       },
       dom,

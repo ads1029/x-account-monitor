@@ -79,6 +79,22 @@ function collectChangeSets(changeResult: MeaningfulChangeResult): {
   };
 }
 
+function collectChangeTags(changeResult: MeaningfulChangeResult): string[] {
+  const tags = new Set<string>();
+
+  if (changeResult.modalities.text.changed) {
+    tags.add("content");
+  }
+  if (changeResult.modalities.image.changed || changeResult.modalities.video.changed) {
+    tags.add("visual");
+  }
+  if (changeResult.didChange) {
+    tags.add("structural");
+  }
+
+  return [...tags];
+}
+
 function createEventKey(changeResult: MeaningfulChangeResult): string {
   const after = changeResult.currentFingerprint ?? "unknown-after";
   const stamp = Date.now().toString(36);
@@ -115,6 +131,9 @@ function toChangeEventCandidate(input: {
     detectedAt: renderedCapture.capturedAt,
     beforeFingerprint: changeResult.previousFingerprint,
     afterFingerprint: changeResult.currentFingerprint,
+    changeTags: collectChangeTags(changeResult),
+    previousEventId: null,
+    previousEventPath: null,
     diff: {
       beforeFingerprint: changeResult.previousFingerprint,
       afterFingerprint: changeResult.currentFingerprint,
