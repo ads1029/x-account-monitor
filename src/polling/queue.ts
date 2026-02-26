@@ -1,5 +1,9 @@
-import { Queue, type JobsOptions } from "bullmq";
-import IORedis from "ioredis";
+import {
+  Queue,
+  type JobSchedulerTemplateOptions,
+  type JobsOptions,
+} from "bullmq";
+import { Redis } from "ioredis";
 
 export const POLLING_QUEUE_NAME = "target-polling";
 const DEFAULT_RETRY_ATTEMPTS = 3;
@@ -13,6 +17,11 @@ export type PollingQueueSchedulerClient = {
   upsertJobScheduler: (
     schedulerId: string,
     repeat: { every: number },
+    jobTemplate?: {
+      name?: string;
+      data?: PollingJobData;
+      opts?: JobSchedulerTemplateOptions;
+    },
   ) => Promise<unknown>;
   removeJobScheduler: (schedulerId: string) => Promise<unknown>;
 };
@@ -21,6 +30,11 @@ type QueueLike = {
   upsertJobScheduler: (
     schedulerId: string,
     repeat: { every: number },
+    jobTemplate?: {
+      name?: string;
+      data?: PollingJobData;
+      opts?: JobSchedulerTemplateOptions;
+    },
   ) => Promise<unknown>;
   removeJobScheduler: (schedulerId: string) => Promise<unknown>;
 };
@@ -61,7 +75,7 @@ export function createPollingQueue(
 
   const connection =
     options.connection ??
-    new IORedis(options.redisUrl ?? process.env.REDIS_URL ?? "redis://127.0.0.1:6379", {
+    new Redis(options.redisUrl ?? process.env.REDIS_URL ?? "redis://127.0.0.1:6379", {
       maxRetriesPerRequest: null,
       enableReadyCheck: false,
     });
@@ -75,12 +89,12 @@ export function createPollingQueue(
 export function getPollingSchedulerClient(options?: {
   queue?: QueueLike;
 }): PollingQueueSchedulerClient {
-  const queue =
+  const getQueue = () =>
     options?.queue ?? (cachedQueue ??= createPollingQueue());
 
   return {
-    upsertJobScheduler: (schedulerId, repeat) =>
-      queue.upsertJobScheduler(schedulerId, repeat),
-    removeJobScheduler: (schedulerId) => queue.removeJobScheduler(schedulerId),
+    upsertJobScheduler: (schedulerId, repeat, jobTemplate) =>
+      getQueue().upsertJobScheduler(schedulerId, repeat, jobTemplate),
+    removeJobScheduler: (schedulerId) => getQueue().removeJobScheduler(schedulerId),
   };
 }

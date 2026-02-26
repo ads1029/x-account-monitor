@@ -55,6 +55,7 @@ export async function registerTargetRoutes(
       pollRunRepository,
     });
 
+  const targetServiceProvided = Boolean(options.targetService);
   const targetService =
     options.targetService ??
     new TargetService({ targetRepository: options.targetRepository });
@@ -75,12 +76,24 @@ export async function registerTargetRoutes(
       const handleNormalized = normalizeHandle(handle);
 
       try {
-        const target = options.targetRepository.createTarget({
+        const created = options.targetRepository.createTarget({
           handle: handle.trim(),
           handleNormalized,
           pollIntervalMinutes,
           evidenceMode,
         });
+
+        // Best-effort scheduler sync: only when a runtime-injected TargetService exists.
+        // This keeps unit tests hermetic (no Redis dependency) while allowing the
+        // runnable runtime to opt-in to scheduling on create.
+        let target = created;
+        if (targetServiceProvided) {
+          try {
+            target = await targetService.setTargetEnabled(created.id, true);
+          } catch {
+            // ignore
+          }
+        }
 
         return reply.status(201).send({ target });
       } catch (error) {

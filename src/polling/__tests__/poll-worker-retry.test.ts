@@ -145,15 +145,37 @@ describe("poll worker retry behavior", () => {
         upsertJobScheduler: (
           schedulerId: string,
           repeat: { every: number },
+          jobTemplate?: {
+            name?: string;
+            data?: { targetId: number };
+          },
         ) => Promise<unknown>;
         removeJobScheduler: (schedulerId: string) => Promise<unknown>;
       },
     });
 
-    await schedulerClient.upsertJobScheduler("target:7", { every: 180_000 });
+    await schedulerClient.upsertJobScheduler(
+      "target:7",
+      { every: 180_000 },
+      {
+        name: "poll-target",
+        data: {
+          targetId: 7,
+        },
+      },
+    );
     await schedulerClient.removeJobScheduler("target:7");
 
-    expect(queueUpsert).toHaveBeenCalledWith("target:7", { every: 180_000 });
+    expect(queueUpsert).toHaveBeenCalledWith(
+      "target:7",
+      { every: 180_000 },
+      {
+        name: "poll-target",
+        data: {
+          targetId: 7,
+        },
+      },
+    );
     expect(queueRemove).toHaveBeenCalledWith("target:7");
   });
 

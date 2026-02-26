@@ -3,6 +3,25 @@ import { describe, expect, it, vi } from "vitest";
 import { createPollTargetExecutor } from "../pollTarget.js";
 import { InMemoryDetectionBaselineRepository } from "../../detection/baselineRepository.js";
 
+function createRenderedCaptureFixture(capturedAt: string) {
+  return {
+    sourceUrl: "https://x.com/example",
+    finalUrl: "https://x.com/example",
+    capturedAt,
+    html: "<main></main>",
+    screenshot: {
+      data: new Uint8Array([1, 2, 3]),
+      mimeType: "image/png" as const,
+    },
+    dom: {
+      mainVisible: true,
+      timelineVisible: true,
+      semanticMarkers: ["article"],
+      posts: [],
+    },
+  };
+}
+
 function createExtractedSnapshot(input: {
   capturedAt: string;
   text?: string;
@@ -53,7 +72,17 @@ describe("poll target change detection", () => {
         },
       ],
     }));
-    const detect = vi.fn(() => ({ didChange: false }));
+    const detect = vi.fn(() => ({
+      didChange: false,
+      reason: "baseline-initialized" as const,
+      modalities: {
+        text: { changed: false, reasons: [] },
+        image: { changed: false, reasons: [] },
+        video: { changed: false, reasons: [] },
+      },
+      previousFingerprint: null,
+      currentFingerprint: "fp-initial",
+    }));
 
     const targetRepository = {
       getTargetById(targetId: number) {
@@ -120,7 +149,9 @@ describe("poll target change detection", () => {
       }),
     ];
 
-    const capture = vi.fn(async () => ({}) as never);
+    const capture = vi
+      .fn()
+      .mockResolvedValue(createRenderedCaptureFixture("2026-02-24T00:00:00.000Z") as never);
     const extract = vi.fn(() => {
       const next = snapshots.shift();
       if (!next) {
@@ -144,9 +175,9 @@ describe("poll target change detection", () => {
 
     await expect(pollTarget(7)).resolves.toEqual({ didChange: false });
     await expect(pollTarget(7)).resolves.toEqual({ didChange: false });
-    await expect(pollTarget(7)).resolves.toEqual({ didChange: true });
-    await expect(pollTarget(7)).resolves.toEqual({ didChange: true });
-    await expect(pollTarget(7)).resolves.toEqual({ didChange: true });
+    await expect(pollTarget(7)).resolves.toMatchObject({ didChange: true });
+    await expect(pollTarget(7)).resolves.toMatchObject({ didChange: true });
+    await expect(pollTarget(7)).resolves.toMatchObject({ didChange: true });
   });
 
   it("updates baseline only after successful comparisons", async () => {
@@ -176,10 +207,16 @@ describe("poll target change detection", () => {
 
     const capture = vi
       .fn()
-      .mockResolvedValueOnce({} as never)
+      .mockResolvedValueOnce(
+        createRenderedCaptureFixture("2026-02-24T00:00:00.000Z") as never,
+      )
       .mockRejectedValueOnce(new Error("capture crashed"))
-      .mockResolvedValueOnce({} as never)
-      .mockResolvedValueOnce({} as never);
+      .mockResolvedValueOnce(
+        createRenderedCaptureFixture("2026-02-24T00:03:00.000Z") as never,
+      )
+      .mockResolvedValueOnce(
+        createRenderedCaptureFixture("2026-02-24T00:04:00.000Z") as never,
+      );
 
     const pollTarget = createPollTargetExecutor({
       targetRepository: {
@@ -196,7 +233,7 @@ describe("poll target change detection", () => {
 
     await expect(pollTarget(11)).resolves.toEqual({ didChange: false });
     await expect(pollTarget(11)).rejects.toThrow("capture crashed");
-    await expect(pollTarget(11)).resolves.toEqual({ didChange: true });
+    await expect(pollTarget(11)).resolves.toMatchObject({ didChange: true });
     await expect(pollTarget(11)).resolves.toEqual({ didChange: false });
   });
 });

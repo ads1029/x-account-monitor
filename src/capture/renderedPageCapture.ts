@@ -36,7 +36,9 @@ export class RenderedCaptureError extends Error {
     readonly code:
       | "CAPTURE_NAVIGATION_FAILED"
       | "CAPTURE_READINESS_FAILED"
-      | "CAPTURE_SEMANTIC_INVALID",
+      | "CAPTURE_SEMANTIC_INVALID"
+      | "CAPTURE_AUTH_REQUIRED"
+      | "CAPTURE_CHALLENGE",
     message: string,
   ) {
     super(message);
@@ -104,6 +106,34 @@ export async function captureRenderedPage(profileUrl: string): Promise<RenderedC
     await page.locator(MAIN_SELECTOR).waitFor({ state: "visible", timeout: 15_000 });
 
     const html = await page.content();
+
+    const finalUrl = page.url();
+
+    // Heuristics: X often redirects to login/challenge flows when not authenticated.
+    const lowerHtml = html.toLowerCase();
+    const lowerUrl = finalUrl.toLowerCase();
+    const looksLikeLogin =
+      lowerUrl.includes("/i/flow/login") ||
+      lowerUrl.includes("/login") ||
+      lowerHtml.includes("sign in to x") ||
+      lowerHtml.includes("log in") && lowerHtml.includes("password");
+    if (looksLikeLogin) {
+      throw new RenderedCaptureError(
+        "CAPTURE_AUTH_REQUIRED",
+        "Rendered capture requires authentication",
+      );
+    }
+
+    const looksLikeChallenge =
+      lowerHtml.includes("arkose") ||
+      lowerHtml.includes("captcha") ||
+      lowerHtml.includes("challenge") && lowerHtml.includes("verify");
+    if (looksLikeChallenge) {
+      throw new RenderedCaptureError(
+        "CAPTURE_CHALLENGE",
+        "Rendered capture was blocked by a challenge flow",
+      );
+    }
     const timelineSelector = pickFirstSelector(TIMELINE_SELECTORS, html) ?? TIMELINE_SELECTORS[0];
     await page.locator(timelineSelector).first().waitFor({ state: "visible", timeout: 15_000 });
 
@@ -188,7 +218,7 @@ export async function captureRenderedPage(profileUrl: string): Promise<RenderedC
 
     const payload: RenderedCapturePayload = {
       sourceUrl: profileUrl,
-      finalUrl: page.url(),
+      finalUrl,
       capturedAt: new Date().toISOString(),
       html,
       screenshot: {

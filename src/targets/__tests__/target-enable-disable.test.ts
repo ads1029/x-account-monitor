@@ -72,9 +72,18 @@ describe("target enable/disable lifecycle", () => {
     await service.setTargetEnabled(created.id, true);
 
     expect(queueSchedulerRemove).toHaveBeenCalledWith(`target:${created.id}`);
-    expect(queueSchedulerUpsert).toHaveBeenCalledWith(`target:${created.id}`, {
-      every: 240_000,
-    });
+    expect(queueSchedulerUpsert).toHaveBeenCalledWith(
+      `target:${created.id}`,
+      {
+        every: 240_000,
+      },
+      {
+        name: "poll-target",
+        data: {
+          targetId: created.id,
+        },
+      },
+    );
   });
 
   it("scheduler sync on enable disable", async () => {

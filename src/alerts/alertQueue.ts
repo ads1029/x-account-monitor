@@ -1,5 +1,5 @@
 import { Queue, type JobsOptions } from "bullmq";
-import IORedis from "ioredis";
+import { Redis } from "ioredis";
 
 import type { ChangeEvent } from "../evidence/changeEvent.js";
 import type { AlertChannel } from "./alertSubscriptionRepository.js";
@@ -50,7 +50,7 @@ export function createAlertQueue(options: CreateAlertQueueOptions = {}): Queue<A
 
   const connection =
     options.connection ??
-    new IORedis(options.redisUrl ?? process.env.REDIS_URL ?? "redis://127.0.0.1:6379", {
+    new Redis(options.redisUrl ?? process.env.REDIS_URL ?? "redis://127.0.0.1:6379", {
       maxRetriesPerRequest: null,
       enableReadyCheck: false,
     });

@@ -2,6 +2,7 @@ import type { TargetDTO } from "./targetRepository.js";
 import { TargetRepository, TargetRepositoryError } from "./targetRepository.js";
 import { syncTargetScheduler as defaultSyncTargetScheduler } from "../scheduler/targetSchedulerSync.js";
 import { getPollingSchedulerClient } from "../polling/queue.js";
+import type { JobSchedulerTemplateOptions } from "bullmq";
 
 export class TargetNotFoundError extends Error {
   readonly code = "TARGET_NOT_FOUND" as const;
@@ -21,6 +22,11 @@ type TargetServiceOptions = {
     upsertJobScheduler: (
       schedulerId: string,
       repeat: { every: number },
+      jobTemplate?: {
+        name?: string;
+        data?: { targetId: number };
+        opts?: JobSchedulerTemplateOptions;
+      },
     ) => Promise<unknown>;
     removeJobScheduler: (schedulerId: string) => Promise<unknown>;
   };

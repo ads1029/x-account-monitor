@@ -4,6 +4,8 @@ const TRANSIENT_ERROR_CODES = new Set([
   "ECONNABORTED",
   "ETIMEDOUT",
   "EAI_AGAIN",
+  "CAPTURE_AUTH_REQUIRED",
+  "CAPTURE_CHALLENGE",
 ]);
 
 export function isTransientFailure(error: unknown): boolean {

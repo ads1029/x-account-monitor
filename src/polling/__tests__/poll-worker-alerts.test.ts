@@ -43,36 +43,43 @@ describe("poll worker alerts integration", () => {
       .fn()
       .mockResolvedValueOnce({ didChange: false })
       .mockResolvedValueOnce({
-        didChange: true,
-        changeEventCandidate: {
-          targetId: 5,
-          handleNormalized: "example",
-          sourceUrl: "https://x.com/example",
-          detectedAt: "2026-02-25T01:00:00.000Z",
-          beforeFingerprint: "fp-before",
-          afterFingerprint: "fp-after",
-          diff: {
-            beforeFingerprint: "fp-before",
-            afterFingerprint: "fp-after",
-            reasons: ["text.updated"],
-            added: [],
-            removed: [],
-            updated: ["tweet-1"],
-          },
-          evidence: {
-            mode: "screenshot" as const,
-            collectorVersion: "capture@1.0.0",
-            artifacts: [
-              {
-                mode: "screenshot" as const,
-                key: "targets/5/events/evt-1/screenshot.png",
-                hash: "sha256:test",
-                mimeType: "image/png",
-              },
-            ],
-          },
-        },
-      });
+         didChange: true,
+         changeEventCandidate: {
+           targetId: 5,
+           handleNormalized: "example",
+           sourceUrl: "https://x.com/example",
+           detectedAt: "2026-02-25T01:00:00.000Z",
+           beforeFingerprint: "fp-before",
+           afterFingerprint: "fp-after",
+           changeTags: ["content"],
+           previousEventId: null,
+           previousEventPath: null,
+           diff: {
+             beforeFingerprint: "fp-before",
+             afterFingerprint: "fp-after",
+             reasons: ["text.updated"],
+             added: [],
+             removed: [],
+             updated: ["tweet-1"],
+           },
+           evidence: {
+             mode: "screenshot" as const,
+             collectorVersion: "capture@1.0.0",
+             eventFolderPath: null,
+             eventMetadataPath: null,
+             artifacts: [
+               {
+                 mode: "screenshot" as const,
+                 key: "targets/5/events/evt-1/screenshot.png",
+                 relativePath: null,
+                 hash: "sha256:test",
+                 mimeType: "image/png",
+               },
+             ],
+             captureFailures: [],
+           },
+         },
+       });
 
     createPollWorker({
       connection: { host: "redis" },
